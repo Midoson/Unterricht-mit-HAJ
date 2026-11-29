@@ -59,3 +59,8 @@ Potenz-Trainer ([Link](https://unterricht-mit-haj.netlify.app/scripts/potenz-tra
 
 Leserbriefe verfassen ([Link](https://unterricht-mit-haj.netlify.app/leserbrief-verfassen/))
 
+Adventskalender Mathe ([Link](https://unterricht-mit-haj.netlify.app/scripts/mathe-adventskalender-2026))
+Adventskalender Deutsch ([Link](https://unterricht-mit-haj.netlify.app/scripts/adventskalender-literatur-2026))
+
+
+
