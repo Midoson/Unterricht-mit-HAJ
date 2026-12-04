@@ -103,6 +103,8 @@
 >
 >>[!leistung_o]- Potenzieren von Potenzen - S. 20/21 Nr. 9, 15, 18 -20
 >>![Lambacher Schweizer 10 Potenzen S. 20 Nr. 9.webp\|350](/img/user/Anh%C3%A4nge/Lambacher%20Schweizer%2010%20Potenzen%20S.%2020%20Nr.%209.webp)
+>>![Lambacher Schweizer 10 Potenzen S. 21 Nr. 15a.webp\|350](/img/user/Anh%C3%A4nge/Lambacher%20Schweizer%2010%20Potenzen%20S.%2021%20Nr.%2015a.webp)
+>>![Lambacher Schweizer 10 Potenzen S. 21 Nr. 15.webp\|350](/img/user/Anh%C3%A4nge/Lambacher%20Schweizer%2010%20Potenzen%20S.%2021%20Nr.%2015.webp)
 >>![Lambacher Schweizer 10 Potenzen S. 21 Nr. 18a + b.webp\|350](/img/user/Anh%C3%A4nge/Lambacher%20Schweizer%2010%20Potenzen%20S.%2021%20Nr.%2018a%20+%20b.webp)
 >>![Lambacher Schweizer 10 Potenzen S. 21 Nr. 18b.webp\|350](/img/user/Anh%C3%A4nge/Lambacher%20Schweizer%2010%20Potenzen%20S.%2021%20Nr.%2018b.webp)
 >>![Lambacher Schweizer 10 Potenzen S. 21 Nr. 18b3.webp\|350](/img/user/Anh%C3%A4nge/Lambacher%20Schweizer%2010%20Potenzen%20S.%2021%20Nr.%2018b3.webp)
