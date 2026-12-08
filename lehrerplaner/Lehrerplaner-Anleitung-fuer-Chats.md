@@ -16,7 +16,7 @@ Jeder Bereich ist ein Dokument `data/users/<id>/<schlüssel>` mit einem Feld `v`
 | Schlüssel | Inhalt |
 |---|---|
 | `zeit` | Arbeitszeit: Fenster `fA`/`fB` (Woche A/B, Minuten pro Tag), `tage` (Ausnahmen pro Datum), `auf` (Schreibtisch-Blöcke) |
-| `folgen` | Stundenfolgen je Lerngruppe: Liste von Stunden `{id, thema, ziel, mat, kopien, pack, ha, done, slot, fix}` |
+| `folgen` | Stundenfolgen je Lerngruppe: Liste von Stunden `{id, thema, note (Obsidian-Name), ziel, mat, kopien, pack, ha, ds (Doppelstunde), done (Datum gehalten), slot, fix}` |
 | `grob` | Grobplanung je Lerngruppe: `meta` (Klassengröße, Infos, Themen) und `w` (Wochen ab Montag: `z` = Mo–Fr, `e` = Einheit, `b` = Bemerkung) |
 | `plan`, `planB` | Stundenplan Woche A und B (`"Mo-1": {k, f, r}`) |
 | `settings` | u. a. `abRef` (ein Montag der Woche A), `zeiten`, `aus` (Tage, an denen die Lehrerin fehlt) |
@@ -42,12 +42,14 @@ Der Planer holt den Eingang ab, sobald er offen ist oder das nächste Mal geöff
 {
   "gruppe": "LK 11 Deutsch",
   "id": "lk11-emilia-07",
-  "thema": "Emilia Galotti: Odoardos Entscheidung",
+  "thema": "Odoardos Entscheidung",
+  "obsidian": "D07 - Odoardos Entscheidung [Emilia Galotti - Frauenbilder im Drama und in der Aufklärung] Klasse 11-13",
   "ziel": "Ich kann Odoardos Handeln aus dem Bürgerlichen Trauerspiel heraus deuten.",
   "material": "Reclam S. 80–86\nhttps://…",
   "kopien": "AB Figurenkonstellation\n2× Folie Tafelbild",
   "pack": "Reclam-Klassensatz",
   "ha": "S. 87–90 lesen",
+  "doppel": true,
   "datum": "2026-12-17",
   "fest": false,
   "zeit": "2026-12-08T10:15"
@@ -55,6 +57,9 @@ Der Planer holt den Eingang ab, sobald er offen ist oder das nächste Mal geöff
 ```
 
 - `gruppe` wie im Planer (z. B. „5b Mathe“, „9ad Mathe“, „10AD Mathe“, „GK 12 Deutsch“, „GK 12 Mathe“, „LK 11 Deutsch“). Schreibweisen wie „11 LK Deutsch“ werden auch erkannt.
+- `thema`: der kurze Name, so wie die Stunde im Planer und im Obsidian-Wochenplaner erscheinen soll.
+- `obsidian`: der **genaue Dateiname der Stundennotiz in Obsidian, ohne `.md`**, Zeichen für Zeichen (Bindestriche, eckige Klammern, Leerzeichen). Daraus wird beim Wochen-Export `[[obsidian|thema]]`. Ein falscher Name ergibt in Obsidian einen toten Link. Den Namen deshalb aus der fertigen Stunde übernehmen, nicht neu bilden.
+- `doppel: true`: Die Stunde füllt eine Doppelstunde (beide Stunden). Ohne `doppel` belegt sie eine Einzelstunde. In einer Doppelstunde stehen dann zwei Stunden hintereinander, die beim Export mit „+“ verbunden werden.
 - **`id` immer mitgeben** und für dieselbe Stunde gleich lassen. Gibt es die `id` schon, wird die Stunde **überarbeitet** statt doppelt angelegt (Regel 12: ersetzen statt ergänzen).
 - `kopien`: eine Zeile je Kopiervorlage. Ohne Zahl rechnet der Planer mit der Klassengröße, mit „2×“ am Anfang mit dieser Anzahl.
 - `pack`: was eingepackt werden muss, eine Zeile je Sache.
@@ -88,3 +93,7 @@ Der Planer holt den Eingang ab, sobald er offen ist oder das nächste Mal geöff
 Nach dem Schreiben mit `db_list` auf `data/users/<id>/lists/eingang` nachsehen:
 - Liegt der Eintrag noch dort, war der Planer seitdem nicht geöffnet. Die Lehrerin soll ihn einmal öffnen.
 - Ist der Eingang leer, steht der Eintrag im Planer. Das kann man mit db_get auf `folgen` oder `zeit` bestätigen.
+
+## Wochen-Export für Obsidian
+
+Unter „Diese Woche“ erzeugt der Planer den Block für den Obsidian-Wochenplaner (`### KW …` und `dataviewjs`), auf Wunsch nur mit den abgehakten (gehaltenen) Stunden. Kurs und Farbe pro Lerngruppe: 12 GK/12m, 12 GK/12d, 5b/5b, 9ad E2/9ad, 10ad E2/10ac, 11 LK/11lk.
