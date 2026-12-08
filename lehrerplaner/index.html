@@ -336,7 +336,7 @@ function dayView(d,isT){const k=iso(d),sl=schoolDay(d)?slotsFor(d):[],h=new Date
  const who=isT?(S.settings.name?` <span class="hand">${esc(S.settings.name)}</span>`:""):` <span class="hand">${esc(fmt(d,{weekday:"long"}))}</span>`;
  const ev=S.termine.filter(t=>t.d<=k&&k<=(t.bis||t.d)).sort((a,b)=>(a.z||"").localeCompare(b.z||""));
  const up=isT?S.termine.filter(t=>t.d>k).sort((a,b)=>a.d.localeCompare(b.d)).slice(0,4):[];
- const forget=[];sl.forEach(s=>{const g=gidOf(s.l);if(!g)return;const L=lastHA(g,k);if(L&&!forget.some(f=>f.g===g))forget.push({g,t:`Hausaufgabe kontrollieren: ${L.ha}`})});
+ const forget=[];
  const w=monday(d),pi=prepItems(w).filter(p=>p.day===(d.getDay()+6)%7),kz=pi.filter(p=>p.kind==="k"&&!p.done).reduce((a,p)=>a+(p.n||0),0);
  const ziele=[];sl.forEach(s=>{const g=gidOf(s.l),L=g&&lessonAt(k,s.i,g);if(L&&L.ziel&&!ziele.some(z=>z.L===L))ziele.push({g,L})});
  return`<div class="top"><div><p class="date">${esc(fmt(d,{weekday:"long",day:"numeric",month:"long"}))}${abL(d)}</p><h1>${gr}${who}</h1>${motto(d)}${isT?sjBar():""}</div>${countdown()}</div>

@@ -16,7 +16,7 @@ Jeder Bereich ist ein Dokument `data/users/<id>/<schlüssel>` mit einem Feld `v`
 | Schlüssel | Inhalt |
 |---|---|
 | `zeit` | Arbeitszeit: Fenster `fA`/`fB` (Woche A/B, Minuten pro Tag), `tage` (Ausnahmen pro Datum), `auf` (Schreibtisch-Blöcke) |
-| `folgen` | Stundenfolgen je Lerngruppe: Liste von Stunden `{id, thema, note (Obsidian-Name), ziel, mat, kopien, pack, ha, ds (Doppelstunde), done (Datum gehalten), slot, fix}` |
+| `folgen` | Feinplanung je Lerngruppe: Liste von Stunden `{id, thema, note (Obsidian-Name), ziel, mat, kopien, pack, ds (Doppelstunde), done (Datum gehalten), slot, fix}` |
 | `grob` | Grobplanung je Lerngruppe: `meta` (Klassengröße, Infos, Themen) und `w` (Wochen ab Montag: `z` = Mo–Fr, `e` = Einheit, `b` = Bemerkung) |
 | `plan`, `planB` | Stundenplan Woche A und B (`"Mo-1": {k, f, r}`) |
 | `settings` | u. a. `abRef` (ein Montag der Woche A), `zeiten`, `aus` (Tage, an denen die Lehrerin fehlt) |
@@ -49,7 +49,6 @@ Der Planer holt den Eingang ab, sobald er offen ist oder das nächste Mal geöff
   "material": "Reclam S. 80–86\nhttps://…",
   "kopien": "AB Figurenkonstellation\n2× Folie Tafelbild",
   "pack": "Reclam-Klassensatz",
-  "ha": "S. 87–90 lesen",
   "doppel": true,
   "datum": "2026-12-17",
   "fest": false,
@@ -64,6 +63,8 @@ Der Planer holt den Eingang ab, sobald er offen ist oder das nächste Mal geöff
 - **`id` immer mitgeben** und für dieselbe Stunde gleich lassen. Gibt es die `id` schon, wird die Stunde **überarbeitet** statt doppelt angelegt (Regel 12: ersetzen statt ergänzen).
 - `kopien`: eine Zeile je Kopiervorlage. Ohne Zahl rechnet der Planer mit der Klassengröße, mit „2×“ am Anfang mit dieser Anzahl.
 - `pack`: was eingepackt werden muss, eine Zeile je Sache.
+- **Keine Hausaufgaben** (`ha`) eintragen: Die Lehrerin pflegt sie an anderer Stelle, der Planer zeigt sie nicht mehr an.
+- Die Stundenfolgen heißen im Planer **Feinplanung** (Datenschlüssel bleibt `folgen`).
 - `nach`: `id` einer vorhandenen Stunde; die neue Stunde kommt direkt dahinter (für die Stunden einer Reihe). Ohne `nach` und ohne `datum` kommt sie ans Ende der offenen Stunden.
 - `datum` ohne `fest`: Die Stunde wird so eingereiht, dass sie auf diesen Tag fällt. Fällt vorher etwas aus, rückt sie mit.
 - `datum` mit `"fest": true`: Die Stunde bleibt an diesem Tag (📌), z. B. eine Kursarbeit. Sie belegt alle Stunden der Lerngruppe an diesem Tag.
