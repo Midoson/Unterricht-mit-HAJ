@@ -21,6 +21,8 @@ Jeder Bereich ist ein Dokument `data/users/<id>/<schlüssel>` mit einem Feld `v`
 | `plan`, `planB` | Stundenplan Woche A und B (`"Mo-1": {k, f, r}`) |
 | `settings` | u. a. `abRef` (ein Montag der Woche A), `zeiten`, `aus` (Tage, an denen die Lehrerin fehlt) |
 | `termine` | Kalendertermine |
+| `extra` | Zusätzliche Einträge je Datum: `{"2026-12-10": [{id, art, std, thema, mat, note}]}` |
+| `settings.aus`, `settings.ausS`, `settings.ausG` | Ausfall: ganze Tage, einzelne Stunden (`"Datum|Stundenindex ab 0"`), Grund je Tag |
 | `settings.sj` | Schuljahr und Ferien (`start`, `end`, `name`, `ferien`), wenn in den Einstellungen geändert; sonst gilt 2026/27 |
 
 Ein Schreibtisch-Block in `zeit.auf` sieht so aus:
@@ -105,6 +107,25 @@ Der Planer holt den Eingang ab, sobald er offen ist oder das nächste Mal geöff
 ### Stunden einer Reihe als Entwurf (Reihenplanung)
 
 Wie „Eine Stunde eintragen“, aber **ohne** `obsidian`. Die `id` folgt dem Muster `<gruppe>-<reihe>-<nr>`, zum Beispiel `9ad-linfkt-03`. Die Unterrichtsplanung liest später `folgen`, findet den Entwurf über Thema und Reihenfolge und schreibt die fertige Stunde **mit derselben `id`** und dem genauen Obsidian-Namen. So entsteht kein Doppel.
+
+### Ausfall eintragen (krank, Ausflug, Fortbildung)
+
+```json
+{"typ": "ausfall", "datum": "2026-12-08", "grund": "krank"}
+```
+
+- Ohne `stunde`: der ganze Tag fällt aus. Mit `"stunde": 3` nur die 3. Stunde (für eine Doppelstunde beide Stunden einzeln schicken).
+- Die Stunden erscheinen im Planer durchgestrichen mit „❌ fällt aus – Grund“. Die Feinplanung rückt nach; feste Stunden (📌) bleiben.
+- `"loeschen": true` nimmt den Ausfall zurück.
+
+### Zusätzlicher Eintrag (Vertretung, Fortbildung, Konferenz, Aufsicht, Sonstiges)
+
+```json
+{"typ": "eintrag", "id": "vt-2026-12-10-3", "datum": "2026-12-10", "stunde": "3.", "art": "Vertretung", "thema": "7c Englisch, Raum A1.04", "material": ["Arbeitsblätter vom Kollegen"], "notiz": ""}
+```
+
+- Erscheint als graue Karte am Tag und im Wochen-Export als `["Do","3.","Vertretung","Sonstiges","7c Englisch, Raum A1.04",["…"],"Notiz"]`.
+- Gleiche `id` überschreibt, `"loeschen": true` entfernt. Ein Eintrag streicht keine eigenen Stunden; dafür zusätzlich einen `ausfall` schicken.
 
 ### Ein Tagesfenster ändern (Arzttermin, langer Konferenztag)
 
