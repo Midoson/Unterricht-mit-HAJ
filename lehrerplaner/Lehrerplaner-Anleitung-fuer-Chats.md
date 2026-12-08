@@ -21,6 +21,7 @@ Jeder Bereich ist ein Dokument `data/users/<id>/<schlüssel>` mit einem Feld `v`
 | `plan`, `planB` | Stundenplan Woche A und B (`"Mo-1": {k, f, r}`) |
 | `settings` | u. a. `abRef` (ein Montag der Woche A), `zeiten`, `aus` (Tage, an denen die Lehrerin fehlt) |
 | `termine` | Kalendertermine |
+| `settings.sj` | Schuljahr und Ferien (`start`, `end`, `name`, `ferien`), wenn in den Einstellungen geändert; sonst gilt 2026/27 |
 
 Ein Schreibtisch-Block in `zeit.auf` sieht so aus:
 `{id, t, sub, m (Minuten), c ("v" Vorbereitung, "k" Korrektur, "a" Verwaltung), g (Lerngruppe), frist, fT, day (geplanter Tag), ns (★ nicht nötig), done (abgehakt), skip (gestrichen), les ("Datum|Stundenindex"), wo (Montag der Woche bei wöchentlichen Aufgaben, Regel 15), ist (echte Minuten, nur wenn gemessen)}`.
@@ -89,6 +90,20 @@ Der Planer holt den Eingang ab, sobald er offen ist oder das nächste Mal geöff
 - Für den Wochenplan nach dem Wochencheck: alte Blöcke der Woche löschen bzw. per `id` ersetzen, damit es pro Sache nur einen gültigen Stand gibt (Regel 12).
 - Weitere Felder: `"woche": "2026-12-14"` (Montag der Woche) für WebUntis, E-Mails, Schreibtisch und Ordner, Woche planen. Dann zieht „Plan neu ordnen“ sie nie in die Vorwoche (Regel 15). `"ist": 40` trägt die echte Zeit ein, `"erledigt": true` hakt ab, `"gestrichen": true` streicht.
 
+### Eine Einheit in die Grobplanung eintragen (Reihenplanung)
+
+```json
+{"typ": "grob", "gruppe": "9ad Mathe", "woche": "2027-01-11", "einheit": "Lineare Funktionen", "bemerkung": ""}
+```
+
+- `woche` ist ein Datum in der Woche (wird auf den Montag gesetzt). Die Einheit steht in der Woche, in der sie **beginnt**.
+- Optional `"tage": ["1","","2","1",""]` für die Felder Mo–Fr. Ohne `tage` bleiben die Felder unverändert.
+- Gleiche Gruppe und Woche überschreibt Einheit und Bemerkung (Regel 12).
+
+### Stunden einer Reihe als Entwurf (Reihenplanung)
+
+Wie „Eine Stunde eintragen“, aber **ohne** `obsidian`. Die `id` folgt dem Muster `<gruppe>-<reihe>-<nr>`, zum Beispiel `9ad-linfkt-03`. Die Unterrichtsplanung liest später `folgen`, findet den Entwurf über Thema und Reihenfolge und schreibt die fertige Stunde **mit derselben `id`** und dem genauen Obsidian-Namen. So entsteht kein Doppel.
+
 ### Ein Tagesfenster ändern (Arzttermin, langer Konferenztag)
 
 ```json
@@ -114,3 +129,9 @@ Nach dem Schreiben mit `db_list` auf `data/users/<id>/lists/eingang` nachsehen:
 ## Wochen-Export für Obsidian
 
 Unter „Diese Woche“ erzeugt der Planer den Block für den Obsidian-Wochenplaner (`### KW …` und `dataviewjs`), auf Wunsch nur mit den abgehakten (gehaltenen) Stunden. Kurs und Farbe pro Lerngruppe: 12 GK/12m, 12 GK/12d, 5b/5b, 9ad E2/9ad, 10ad E2/10ac, 11 LK/11lk.
+
+## Schuljahresende
+
+Der Lehrerplaner bleibt derselbe (gleiche Adresse, gleiche Anleitung). In den Einstellungen unter „Schuljahr abschließen“:
+1. „Obsidian-Export (.md)“ und „Sicherung (.json)“ speichern lassen.
+2. „Neues Schuljahr beginnen“ mit Namen, erstem und letztem Schultag und Ferien (live nachgesehen). Geleert werden Stundenplan, Stundenfolgen, Grobplanung, Kopier-Liste, Arbeitszeit-Blöcke und Ausfalltage. Zeitfenster, Zeitfaktoren, gemessene Zeiten (`zeit.mess`), Notizen und künftige Termine bleiben.
