@@ -353,7 +353,7 @@ function slotPop(){if(!selSlot)return"";const[k,si]=selSlot.split("|"),d=parse(k
  const g=gidOf(s.l),L=g&&lessonAt(k,s.i,g),sk=selSlot,wk=wkey(d,s.i);let body;
  if(isAusS(k,s.i)&&!(L&&(L.fix||L.done===k)))body=`<div class="zed"><p class="empty" style="margin:0">❌ Diese Stunde fällt aus.</p><label>Notiz für diese Stunde<textarea data-a="wnote" data-k="${wk}" rows="2">${esc(S.wochen[wk]||"")}</textarea></label><div class="row">${isAus(k)?"":`<button class="b s" data-a="auss" data-k="${sk}">Findet doch statt</button>`}<button class="b s p" data-a="lmenu" data-k="${sk}">Fertig</button></div></div>`;
  else if(g)body=lMenu(k,s,g,L);else{selSlot=null;return""}
- return`<div class="pop-bg" data-a="lmenu" data-k="${sk}"></div><div class="pop" role="dialog" aria-modal="true" aria-label="Stunde bearbeiten"><div class="pop-h"><div><b><span class="hl" style="--c:${gcol(g||s.l.f)}">${esc(s.l.k)} ${esc(s.l.f)}</span></b><small>${esc(fmt(d,{weekday:"long",day:"numeric",month:"numeric"}))} · ${s.i+1}. Std.${s.l.r?" · Raum "+esc(s.l.r):""}</small></div><button class="x" data-a="lmenu" data-k="${sk}" aria-label="Schließen">✕</button></div>${body}</div>`}
+ return`<div class="pop-bg" data-a="lmenu" data-k="${sk}"></div><div class="pop" role="dialog" aria-modal="true" aria-label="Stunde bearbeiten"><div class="pop-h"><div><b><span class="hl" style="--c:${gcol(g||s.l.f)}">${esc(s.l.k)} ${esc(s.l.f)}</span></b><small>${esc(fmt(d,{weekday:"long",day:"numeric",month:"numeric"}))} · ${s.i+1}. Std.${s.l.r?" · Raum "+esc(s.l.r):""}</small></div><button class="x" data-a="lmenu" data-k="${sk}" aria-label="Schließen">✕</button></div>${popHint?`<p class="note" style="margin:0 0 10px">${esc(popHint)}</p>`:""}${body}</div>`}
 function lMenu(k,s,g,L){const sk=k+"|"+s.i,wk=wkey(parse(k),s.i),ed=L&&!L.done,
  f=(n,lab,ph)=>ed?`<label>${lab}<input data-a="lf" data-id="${L.id}" data-k="${n}" value="${esc(L[n]||"")}" placeholder="${ph}"></label>`:`<label>${lab}<input name="${n}" placeholder="${ph}"></label>`,
  ta=(n,lab,ph)=>ed?`<label>${lab}<textarea data-a="lf" data-id="${L.id}" data-k="${n}" rows="2" placeholder="${ph}">${esc(L[n]||"")}</textarea></label>`:`<label>${lab}<textarea name="${n}" rows="2" placeholder="${ph}"></textarea></label>`,
@@ -487,7 +487,7 @@ function doImport(){const I=IMPORT;S.plan=JSON.parse(JSON.stringify(I.planA));S.
  ["plan","planB","settings","termine","aufgaben","jahr"].forEach(save)}
 
 const ZC={v:"Vorbereitung",k:"Korrektur",a:"Verwaltung"},TAG6=["Mo","Di","Mi","Do","Fr","Sa"];
-let selZ=null,zLes="",zProp=null,zW=0,selSlot=null;
+let selZ=null,zLes="",zProp=null,zW=0,selSlot=null,popHint="";
 const zWs=k=>{const d=parse(k),w=d.getDay();return iso(w===6?d:w===0?addD(d,-1):addD(d,-(w+1)))};
 const zWo=a=>a.wo||((/^Verwaltung KW (\d{4}-\d\d-\d\d)$/.exec(a.sub||"")||[])[1])||"";
 const zwin=k=>{const d=parse(k),w=d.getDay();if(w===0)return 0;if(S.zeit.tage[k]!=null)return+S.zeit.tage[k];return+((isB(d)?S.zeit.fB:S.zeit.fA)[TAG6[w-1]]||0)};
@@ -545,7 +545,7 @@ function render(){applySJ();document.documentElement.dataset.stil=S.settings.sti
  const mi=(new Date().getMonth()+5)%12;document.getElementById("tabs").innerHTML=MON.map((m,i)=>`<button data-a="tab" data-i="${i}" class="${i===mi?"now":""}" style="--c:${pal()[i%8]}">${m}</button>`).join("");
  const gw=document.querySelector(".gwrap"),gs=gw?gw.scrollTop:null;document.getElementById("main").innerHTML=R[view]();const gw2=document.querySelector(".gwrap");if(gw2&&gs!=null)gw2.scrollTop=gs;const po=document.querySelector("#pop .pop"),ps=po?po.scrollTop:0,had=!!po;document.getElementById("pop").innerHTML=slotPop();const pn=document.querySelector("#pop .pop");document.documentElement.classList.toggle("popopen",!!pn);if(pn){if(had)pn.scrollTop=ps;else{const f=pn.querySelector("input:not([type=checkbox]),textarea");if(f&&matchMedia("(pointer:fine)").matches)f.focus()}}}
 function gScrollNow(){const w=document.querySelector(".gwrap"),r=w&&w.querySelector("tr.now");if(!r)return;if(w.scrollHeight>w.clientHeight+5)w.scrollTop=Math.max(0,r.offsetTop-130);else window.scrollTo(0,r.getBoundingClientRect().top+scrollY-90)}
-function go(v){view=v;selSlot=null;if(location.hash.slice(1)!==v)history.replaceState(null,"","#"+v);const m=document.getElementById("main");m.classList.remove("enter");void m.offsetWidth;m.classList.add("enter");render();window.scrollTo(0,0);if(v==="jahr")gScrollNow()}
+function go(v){view=v;selSlot=null;popHint="";if(location.hash.slice(1)!==v)history.replaceState(null,"","#"+v);const m=document.getElementById("main");m.classList.remove("enter");void m.offsetWidth;m.classList.add("enter");render();window.scrollTo(0,0);if(v==="jahr")gScrollNow()}
 addEventListener("hashchange",()=>{const v=location.hash.slice(1);if(R[v]&&v!==view){view=v;render()}});
 const findL=(id)=>{for(const g in S.folgen){const i=S.folgen[g].findIndex(x=>x.id===id);if(i>=0)return{g,i,L:S.folgen[g][i]}}return{}};
 async function askJSON(p){if(typeof sample.json==="function")return await sample.json(p);const r=await sample(p);const m=r.text.match(/\[[\s\S]*\]|\{[\s\S]*\}/);return JSON.parse(m[0])}
@@ -576,7 +576,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-a]")
  else if(a==="kopadd"||a==="kophalb"||a==="kopdel"){const{L}=findL(id);if(L){const R=kopRows(L,selG),j=+b.dataset.j;if(a==="kopadd")R.push({n:kopSize(selG),t:"Arbeitsblatt"});else if(a==="kophalb"&&R[j]&&+R[j].n)R[j].n=Math.ceil(+R[j].n/2);else if(a==="kopdel")R.splice(j,1);kopSet(L,R);render();if(a==="kopadd"){const q=document.querySelectorAll(`[data-a=kopt][data-id="${L.id}"]`);const el=q[q.length-1];if(el){el.focus();el.select()}}}}
  else if(a==="auss"){const v=b.dataset.k,[dk,si]=v.split("|"),A=S.settings.ausS=(S.settings.ausS||[]).filter(x=>x.split("|")[0]>=iso(addD(new Date(),-60))),sl=slotsFor(parse(dk)),g0=gidOf((sl.find(x=>x.i===+si)||{}).l||{}),run=[+si];if(g0){for(let j=+si-1;sl.some(x=>x.i===j&&gidOf(x.l)===g0);j--)run.push(j);for(let j=+si+1;sl.some(x=>x.i===j&&gidOf(x.l)===g0);j++)run.push(j)}const on=A.includes(v);run.forEach(j=>{const w=dk+"|"+j,i=A.indexOf(w);if(on&&i>=0)A.splice(i,1);if(!on&&i<0)A.push(w)});save("settings");render()}
  else if(a==="xdel"){const d=b.dataset.d;S.extra[d]=(S.extra[d]||[]).filter(x=>x.id!==id);if(!S.extra[d].length)delete S.extra[d];save("extra");render()}
- else if(a==="lmenu"){const v=b.dataset.k;selSlot=selSlot===v?null:v;if(selSlot){const sl=slotsFor(parse(v.split("|")[0])).find(x=>x.i===+v.split("|")[1]);const gg=sl&&gidOf(sl.l);if(gg)selG=gg}render()}
+ else if(a==="lmenu"){const v=b.dataset.k;popHint="";selSlot=selSlot===v?null:v;if(selSlot){const sl=slotsFor(parse(v.split("|")[0])).find(x=>x.i===+v.split("|")[1]);const gg=sl&&gidOf(sl.l);if(gg)selG=gg}render()}
  else if(a==="zw"){zW=+b.dataset.n;render()}
  else if(a==="zok"){if(zProp)zProp.ch.forEach(c=>{const x=S.zeit.auf.find(y=>y.id===c.id);if(x)x.day=c.to});zProp=null;save("zeit");render()}
  else if(a==="zno"){zProp=null;render()}
@@ -633,14 +633,14 @@ document.addEventListener("change",e=>{const t=e.target,a=t.dataset.a;if(!a)retu
  else if(a==="lfix"){const{L}=findL(t.dataset.id);if(L){if(t.value)L.fix=t.value;else delete L.fix;save("folgen");render()}}
  else if(a==="aus"){const A=S.settings.aus=(S.settings.aus||[]).filter(x=>x!==vDate&&x>=iso(addD(new Date(),-60)));if(t.checked)A.push(vDate);save("settings");render()}
  else if(a==="vdate"){vDate=t.value||TODAY();vOut="";render()}
- else if(a==="zdone"){const x=S.zeit.auf.find(y=>y.id===t.dataset.id);if(x){x.done=t.checked;save("zeit");render()}}
+ else if(a==="zdone"){const x=S.zeit.auf.find(y=>y.id===t.dataset.id);if(x){x.done=t.checked;save("zeit");if(x.done&&x.les){const[dk,si]=x.les.split("|"),d=parse(dk),sl=schoolDay(d)&&slotsFor(d).find(y=>y.i===+si);if(sl&&gidOf(sl.l)){selSlot=x.les;popHint="Vorbereitung abgehakt ✓ Trag ein, was in dieser Stunde dran ist – dann steht es direkt in der Woche."}}render()}}
  else if(a==="zf"){const x=S.zeit.auf.find(y=>y.id===t.dataset.id);if(x){const k=t.dataset.k;x[k]=k==="ns"?t.checked:k==="m"?Math.max(5,+t.value||5):k==="ist"?(t.value===""?"":Math.max(0,+t.value)):t.value;save("zeit");if(k!=="t")render()}}
  else if(a==="zwin"){const v=t.value===""?null:Math.max(0,+t.value);if(v==null)delete S.zeit.tage[t.dataset.d];else S.zeit.tage[t.dataset.d]=v;save("zeit");render()}
  else if(a==="zfen"){S.zeit[t.dataset.f][t.dataset.t]=Math.max(0,+t.value||0);save("zeit");render()}
  else if(a==="zfak"){S.zeit.zf[t.dataset.s][t.dataset.k]=Math.max(0,+t.value||0);save("zeit")}
  else if(a==="abon"){S.settings.ab=t.checked;if(t.checked&&!S.settings.abRef)S.settings.abRef=iso(monday(new Date()));if(t.checked&&!Object.keys(S.planB).length)S.planB=JSON.parse(JSON.stringify(S.plan));if(!t.checked)tplan="A";save("settings");save("planB");render()}});
 document.addEventListener("focusout",e=>{const t=e.target;if(t.dataset&&t.dataset.a==="gtxt"&&gEd){const O=S.grob[gSel]=S.grob[gSel]||{meta:{},w:{}},W=O.w=O.w||{},r=W[t.dataset.k]=W[t.dataset.k]||{e:"",b:""};r[t.dataset.f]=t.value.trim();gEd=null;save("grob");setTimeout(render,0)}});
-document.addEventListener("keydown",e=>{const t=e.target;if(e.key==="Escape"&&selSlot){selSlot=null;render();return}if(t.dataset&&t.dataset.a==="gtxt"&&(e.key==="Enter"||e.key==="Escape")){e.preventDefault();t.blur()}});
+document.addEventListener("keydown",e=>{const t=e.target;if(e.key==="Escape"&&selSlot){selSlot=null;popHint="";render();return}if(t.dataset&&t.dataset.a==="gtxt"&&(e.key==="Enter"||e.key==="Escape")){e.preventDefault();t.blur()}});
 document.addEventListener("input",e=>{const t=e.target,a=t.dataset.a;
  if(a==="wnote"){const v=t.value;if(v.trim())S.wochen[t.dataset.k]=v;else delete S.wochen[t.dataset.k];save("wochen")}
  else if(a==="lf"){const{L}=findL(t.dataset.id);if(L){L[t.dataset.k]=t.value;L.entwurf=false;save("folgen");const c=t.closest(".les");if(c){c.classList.remove("ent");c.querySelectorAll(".t .entb").forEach(e=>e.remove())}const lb=document.querySelector(`[data-a="lent"][data-id="${L.id}"]`);if(lb)lb.checked=false}}
