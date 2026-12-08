@@ -23,8 +23,8 @@ Jeder Bereich ist ein Dokument `data/users/<id>/<schlüssel>` mit einem Feld `v`
 | `termine` | Kalendertermine |
 
 Ein Schreibtisch-Block in `zeit.auf` sieht so aus:
-`{id, t, sub, m (Minuten), c ("v" Vorbereitung, "k" Korrektur, "a" Verwaltung), g (Lerngruppe), frist, fT, day (geplanter Tag), ns (★ nicht nötig), done (abgehakt), skip (gestrichen), les ("Datum|Stundenindex")}`.
-Für den Wochencheck und den Feierabend zählen `done` und `skip`.
+`{id, t, sub, m (Minuten), c ("v" Vorbereitung, "k" Korrektur, "a" Verwaltung), g (Lerngruppe), frist, fT, day (geplanter Tag), ns (★ nicht nötig), done (abgehakt), skip (gestrichen), les ("Datum|Stundenindex"), wo (Montag der Woche bei wöchentlichen Aufgaben, Regel 15), ist (echte Minuten, nur wenn gemessen)}`.
+Für den Wochencheck und den Feierabend zählen `done`, `skip` und `ist`. Abgehakt und gestrichen zusammen heißt: schon erledigt, soll aber keine Zeit mehr nehmen (03). Ein leeres `ist` bleibt leer: nicht schätzen.
 
 ## Schreiben: nur über den Eingangskorb
 
@@ -87,6 +87,23 @@ Der Planer holt den Eingang ab, sobald er offen ist oder das nächste Mal geöff
 
 - Gleiche `id` überschreibt den Block. `{"typ": "aufgabe", "id": "…", "loeschen": true}` entfernt ihn.
 - Für den Wochenplan nach dem Wochencheck: alte Blöcke der Woche löschen bzw. per `id` ersetzen, damit es pro Sache nur einen gültigen Stand gibt (Regel 12).
+- Weitere Felder: `"woche": "2026-12-14"` (Montag der Woche) für WebUntis, E-Mails, Schreibtisch und Ordner, Woche planen. Dann zieht „Plan neu ordnen“ sie nie in die Vorwoche (Regel 15). `"ist": 40` trägt die echte Zeit ein, `"erledigt": true` hakt ab, `"gestrichen": true` streicht.
+
+### Ein Tagesfenster ändern (Arzttermin, langer Konferenztag)
+
+```json
+{"typ": "fenster", "datum": "2026-12-16", "min": 45}
+```
+
+`"min": null` setzt den Tag zurück auf das feste Fenster aus Woche A/B.
+
+### Einen Termin eintragen
+
+```json
+{"typ": "termin", "id": "konf-2026-12-16", "datum": "2026-12-16", "titel": "Gesamtkonferenz", "zeit": "14:00", "bis": "", "frei": false}
+```
+
+`frei: true` macht den Tag (bis `bis`) unterrichtsfrei. Gleiche `id` überschreibt, `"loeschen": true` entfernt.
 
 ## Prüfen
 

@@ -273,16 +273,18 @@ function gExportAll(){const gs=gGroups();const rows=gWeeks().map(w=>{const dt=dm
   return`| ${w.n} | ${dt} | ${gs.map(g=>{const r=gRow(g,w.k)||{},z=gZ(g,w);return(r.e||"")+(z.some(v=>v[0]==="k")?" 📆":"")}).join(" | ")} | ${bem} |`});
  return`## Grobplanung ${SJ.name} – alle Lerngruppen\n\n| Woche | Datum | ${gs.join(" | ")} | Bemerkung |\n|:---:|:---:|${gs.map(()=>":---").join("|")}|:---|\n`+rows.join("\n")+"\n"}
 // Eingangskorb: andere Chats legen Stunden oder Schreibtisch-Blöcke als einzelne Dokumente in data/users/<id>/lists/eingang ab; der Planer sortiert sie ein und löscht sie dann
-function ingest(items){let n=0;const F=["thema","note","ziel","mat","kopien","pack","ha"];
+function ingest(items){let n=0,tN=0;const F=["thema","note","ziel","mat","kopien","pack","ha"];
  items.forEach(x=>{try{if(x.typ==="aufgabe"){const A=S.zeit.auf,i=A.findIndex(y=>y.id===x.id);if(x.loeschen){if(i>=0){A.splice(i,1);n++}return}
-   const a=Object.assign(i>=0?A[i]:{id:x.id||uidg(),t:"",sub:"",m:30,c:"v",g:"",frist:"",fT:"",day:"",ns:false,done:false,skip:false,les:""},{});["t","sub","c","g","frist","fT","day","les"].forEach(k=>{if(x[k]!=null)a[k]=String(x[k])});if(x.m!=null)a.m=Math.max(5,+x.m||30);if(x.ns!=null)a.ns=!!x.ns;if(i<0)A.push(a);n++;return}
+   const a=Object.assign(i>=0?A[i]:{id:x.id||uidg(),t:"",sub:"",m:30,c:"v",g:"",frist:"",fT:"",day:"",ns:false,done:false,skip:false,les:""},{});["t","sub","c","g","frist","fT","day","les"].forEach(k=>{if(x[k]!=null)a[k]=String(x[k])});if(x.m!=null)a.m=Math.max(5,+x.m||30);if(x.ns!=null)a.ns=!!x.ns;if(x.woche!=null)a.wo=String(x.woche);if(x.ist!=null)a.ist=x.ist===""?"":Math.max(0,+x.ist||0);if(x.erledigt!=null)a.done=!!x.erledigt;if(x.gestrichen!=null)a.skip=!!x.gestrichen;if(i<0)A.push(a);n++;return}
+  if(x.typ==="fenster"){if(!x.datum)return;if(x.min==null||x.min==="")delete S.zeit.tage[x.datum];else S.zeit.tage[x.datum]=Math.max(0,+x.min||0);n++;return}
+  if(x.typ==="termin"){const T=S.termine,i=T.findIndex(y=>y.id===x.id);if(x.loeschen){if(i>=0){T.splice(i,1);n++;tN++}return}if(!x.datum||!(x.titel||x.t))return;const e=i>=0?T[i]:{id:x.id||uidg(),z:"",bis:"",frei:false};e.d=String(x.datum);e.t=String(x.titel||x.t);if(x.bis!=null)e.bis=String(x.bis);if(x.zeit!=null)e.z=String(x.zeit);if(x.frei!=null)e.frei=!!x.frei;if(i<0)T.push(e);n++;tN++;return}
   const g=gGroups().find(y=>normG(y)===normG(x.gruppe||x.g||""));if(!g)return;const A=S.folgen[g]=S.folgen[g]||[];
   if(x.loeschen){const i=A.findIndex(y=>y.id===x.id);if(i>=0){A.splice(i,1);n++}return}
   let L=x.id&&A.find(y=>y.id===x.id);
   if(!L){L={id:x.id||uidg(),thema:"",ziel:"",mat:"",kopien:"",pack:"",ha:"",done:""};
    if(x.datum&&!x.fest){FLOW=null;const P=flow().P,i=A.findIndex(y=>!y.done&&!y.fix&&P[y.id]&&P[y.id]>=x.datum);if(i>=0)A.splice(i,0,L);else A.push(L)}else A.push(L)}
   if(x.doppel!=null){if(x.doppel)L.ds=true;else delete L.ds}F.forEach(k=>{const v=x[k==="mat"?"material":k==="note"?"obsidian":k]??x[k];if(v!=null)L[k]=String(v)});if(x.fest&&x.datum)L.fix=String(x.datum);if(x.fest===false)delete L.fix;FLOW=null;n++}catch(e){}});
- if(n){save("folgen");save("zeit")}return n}
+ if(n){save("folgen");save("zeit");if(tN)save("termine")}return n}
 function watchInbox(d,id){try{const col=d.collection("data/users/"+id+"/lists/eingang");col.onSnapshot(async snap=>{const docs=(snap.docs||[]).slice().sort((a,b)=>String((a.data()||{}).zeit||a.id).localeCompare(String((b.data()||{}).zeit||b.id)));if(!docs.length)return;
   const n=ingest(docs.map(x=>Object.assign({},x.data(),{id:(x.data()||{}).id||x.id})));for(const x of docs){try{await col.doc(x.id).delete()}catch(e){}}if(n){st(n+(n===1?" Eintrag":" Einträge")+" aus anderen Chats übernommen ✓");render()}},()=>{})}catch(e){}}
 const isAus=k=>(S.settings.aus||[]).includes(k);
@@ -419,39 +421,44 @@ function doImport(){const I=IMPORT;S.plan=JSON.parse(JSON.stringify(I.planA));S.
  ["plan","planB","settings","termine","aufgaben","jahr"].forEach(save)}
 
 const ZC={v:"Vorbereitung",k:"Korrektur",a:"Verwaltung"},TAG6=["Mo","Di","Mi","Do","Fr","Sa"];
-let selZ=null,zLes="",zProp=null;
+let selZ=null,zLes="",zProp=null,zW=0;
+const zWo=a=>a.wo||((/^Verwaltung KW (\d{4}-\d\d-\d\d)$/.exec(a.sub||"")||[])[1])||"";
 const zwin=k=>{const d=parse(k),w=d.getDay();if(w===0)return 0;if(S.zeit.tage[k]!=null)return+S.zeit.tage[k];return+((isB(d)?S.zeit.fB:S.zeit.fA)[TAG6[w-1]]||0)};
 const zOf=k=>S.zeit.auf.filter(a=>a.day===k&&!a.skip);
 const zSum=k=>zOf(k).reduce((n,a)=>n+(a.ns?0:+a.m||0),0),zDone=k=>zOf(k).reduce((n,a)=>n+(a.ns||!a.done?0:+a.m||0),0);
 const zRisk=a=>a.c==="v"&&a.frist&&a.day===a.frist&&!a.done,zLate=a=>a.frist&&a.day&&a.day>a.frist&&!a.done;
 const sek2=k=>!/^(5|6|7|8|9|10)\D*/.test(String(k).trim())||/^1[1-3]|GK|LK|MSS/i.test(k);
-function zBlock(a){const ed=selZ===a.id;return`<div class="zb zc ${a.c} ${a.ns?"ns":""} ${a.done?"dn":""}"><input type="checkbox" data-a="zdone" data-id="${a.id}" ${a.done?"checked":""} aria-label="erledigt"><span style="flex:1;min-width:0"><span class="zt">${zRisk(a)?'<span class="rk" title="Am Unterrichtstag selbst geplant">!</span>':""}${esc(a.t)}${a.ns?" ★":""}</span>${a.sub?`<small>${esc(a.sub)}</small>`:""}${a.fT||a.frist?`<span class="fr2">${zLate(a)?"⚠️ ":""}Frist: ${esc(a.fT||short(parse(a.frist)))}</span>`:""}</span><span class="zm">${+a.m} Min</span><button class="x" data-a="zsel" data-id="${a.id}" aria-label="Bearbeiten" aria-expanded="${ed}">⋯</button></div>${ed?zEdit(a):""}`}
+function zBlock(a){const ed=selZ===a.id;return`<div class="zb zc ${a.c} ${a.ns?"ns":""} ${a.done?"dn":""}"><input type="checkbox" data-a="zdone" data-id="${a.id}" ${a.done?"checked":""} aria-label="erledigt"><span style="flex:1;min-width:0"><span class="zt">${zRisk(a)?'<span class="rk" title="Am Unterrichtstag selbst geplant">!</span>':""}${esc(a.t)}${a.ns?" ★":""}</span>${a.sub?`<small>${esc(a.sub)}</small>`:""}${a.fT||a.frist?`<span class="fr2">${zLate(a)?"⚠️ ":""}Frist: ${esc(a.fT||short(parse(a.frist)))}</span>`:""}</span><span class="zm">${+a.m} Min${a.ist!==""&&a.ist!=null?`<br><small>echt ${+a.ist}</small>`:""}</span><button class="x" data-a="zsel" data-id="${a.id}" aria-label="Bearbeiten" aria-expanded="${ed}">⋯</button></div>${ed?zEdit(a):""}`}
 function zDays(){const o=[],t=parse(TODAY());for(let n=0;n<28;n++){const d=addD(t,n);if(d.getDay())o.push(iso(d))}return o}
 function zEdit(a){const days=zDays();if(a.day&&!days.includes(a.day))days.unshift(a.day);return`<div class="zed"><label>Aufgabe<input data-a="zf" data-id="${a.id}" data-k="t" value="${esc(a.t)}"></label><div class="row"><label style="flex:1">Minuten<input type="number" min="5" step="5" data-a="zf" data-id="${a.id}" data-k="m" value="${+a.m}"></label><label style="flex:1">Art<select data-a="zf" data-id="${a.id}" data-k="c">${Object.entries(ZC).map(([k,n])=>`<option value="${k}" ${a.c===k?"selected":""}>${n}</option>`).join("")}</select></label></div>
  <div class="row"><label style="flex:1">Frist (Datum)<input type="date" data-a="zf" data-id="${a.id}" data-k="frist" value="${esc(a.frist)}"></label><label style="flex:1">Tag<select data-a="zf" data-id="${a.id}" data-k="day"><option value="">noch nicht verteilt</option>${days.map(k=>`<option value="${k}" ${a.day===k?"selected":""}>${esc(short(parse(k)))} (${zwin(k)-zSum(k)} frei)</option>`).join("")}</select></label></div>
  <label class="chk" style="font-size:14px"><input type="checkbox" data-a="zf" data-id="${a.id}" data-k="ns" ${a.ns?"checked":""}> nicht in der Tagessumme (★, z. B. Freistunde in der Schule)</label>
+ <label>Echte Zeit in Min (nur wenn gemessen, sonst leer lassen)<input type="number" min="0" step="1" inputmode="numeric" data-a="zf" data-id="${a.id}" data-k="ist" value="${a.ist===""||a.ist==null?"":+a.ist}"></label>
  <div class="row"><button class="b s" data-a="zsplit" data-id="${a.id}">In 2 Teile teilen</button><button class="b s" data-a="zskip" data-id="${a.id}">Streichen</button><button class="b s" data-a="zdel" data-id="${a.id}">Löschen</button><button class="b s p" data-a="zsel" data-id="${a.id}">Fertig</button></div></div>`}
 function zLessons(){const o=[],t=parse(TODAY());for(let n=0;n<21;n++){const d=addD(t,n),k=iso(d);if(!schoolDay(d))continue;slotsFor(d).forEach(s=>{const g=gidOf(s.l);if(g)o.push({k,i:s.i,g,d,l:s.l})})}return o}
 function zPlan(){const T=TODAY(),days=zDays(),used={};days.forEach(k=>used[k]=0);const ch=[],stay=[];
  const A=S.zeit.auf.filter(a=>!a.done&&!a.skip&&!a.ns);
  A.forEach(a=>{if(a.day&&a.day>=T&&(!a.frist||a.day<=a.frist)&&used[a.day]!=null){used[a.day]+=+a.m;a._k=1}else a._k=0});
  const mv=A.filter(a=>!a._k).sort((x,y)=>(x.frist||"9999").localeCompare(y.frist||"9999")||(x.les||"").localeCompare(y.les||""));const lastG={};
- mv.forEach(a=>{const lo=lastG[a.g]||T,ok=k=>k>=lo&&(!a.frist||k<=a.frist)&&used[k]+ +a.m<=zwin(k);
+ mv.forEach(a=>{const wo=zWo(a),lo=[lastG[a.g]||T,wo].sort().pop(),hi=a.frist||(wo?iso(addD(parse(wo),5)):""),ok=k=>k>=lo&&(!hi||k<=hi)&&used[k]+ +a.m<=zwin(k);
   const fs=k=>[5,6].includes(parse(k).getDay());let to=(a.c==="a"&&!a.frist&&days.find(k=>ok(k)&&fs(k)))||days.find(k=>ok(k)&&!(a.c==="v"&&a.frist===k))||days.find(ok)||"";if(to){used[to]+=+a.m;if(a.g&&a.c==="v")lastG[a.g]=to}
   if(to!==(a.day||""))ch.push({id:a.id,t:a.t,m:+a.m,from:a.day,to});else if(!to)stay.push(a)});
  A.forEach(a=>delete a._k);return{ch,stay}}
-function vZeit(){const w0=wk,cols=TAG6.map((t,i)=>{const d=addD(w0,i),k=iso(d),win=zwin(k),sum=zSum(k),dn=zDone(k),fr=win-sum,sc=Math.max(win,sum,1);
-  return`<section class="card" ${k===TODAY()?'style="border-width:3px"':""}><div class="lh"><h2 style="margin:0">${TAGL[i]||"Samstag"} <small style="color:var(--mut)">${d.getDate()}.${d.getMonth()+1}.</small></h2><small><input class="zwin" type="number" min="0" step="5" data-a="zwin" data-d="${k}" value="${win}" aria-label="Fenster ${k} in Minuten"> Min</small></div>
+function vZeit(){const w0=wk,zc=d=>{const k=iso(d),win=zwin(k),sum=zSum(k),dn=zDone(k),fr=win-sum,sc=Math.max(win,sum,1);
+  return`<section class="card" ${k===TODAY()?'style="border-width:3px"':""}><div class="lh"><h2 style="margin:0">${["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"][d.getDay()]} <small style="color:var(--mut)">${d.getDate()}.${d.getMonth()+1}.</small></h2><small><input class="zwin" type="number" min="0" step="5" data-a="zwin" data-d="${k}" value="${win}" aria-label="Fenster ${k} in Minuten"> Min</small></div>
   <div class="zbar"><i style="width:${Math.min(dn,win)/sc*100}%"></i><u style="width:${Math.max(0,Math.min(sum,win)-Math.min(dn,win))/sc*100}%"></u>${sum>win?`<b style="width:${(sum-win)/sc*100}%"></b>`:""}</div>
-  ${zOf(k).map(zBlock).join("")}${fr>0?`<div class="zfree">noch frei: ${fr} Min</div>`:fr<0?`<div class="zfree ov">über dem Fenster: ${-fr} Min</div>`:""}</section>`}).join("");
+  ${zOf(k).map(zBlock).join("")}${fr>0?`<div class="zfree">noch frei: ${fr} Min</div>`:fr<0?`<div class="zfree ov">über dem Fenster: ${-fr} Min</div>`:""}</section>`};
+ const wkD=o=>[-2,0,1,2,3,4].map(n=>addD(w0,o+n)),wkS=o=>{const D=wkD(o);return D.reduce((n,d)=>n+zwin(iso(d))-zSum(iso(d)),0)};
+ const cols=[[0,"Woche 1"],[7,"Woche 2 – Probeverteilung"]].filter((x,i)=>zW===0||zW===i+1).map(([o,n])=>{const D=wkD(o),fr=wkS(o);return`<h2 style="margin:16px 0 6px">${n}: ${fmt(D[0],{weekday:"short",day:"numeric",month:"numeric"})} – ${fmt(D[5],{weekday:"short",day:"numeric",month:"numeric"})}${abL(addD(w0,o))} <small style="color:var(--mut)">${fr>=0?"noch frei: "+fr+" Min":"über den Fenstern: "+(-fr)+" Min"}</small></h2><div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))">${D.map(zc).join("")}</div>`}).join("");
+ const tog=`<div class="row" role="group" aria-label="Wochen anzeigen" style="margin:8px 0">${["Beide Wochen","Woche 1","Woche 2"].map((l,i)=>`<button class="b s ${zW===i?"p":""}" data-a="zw" data-n="${i}" aria-pressed="${zW===i}">${l}</button>`).join("")}</div>`;
  const un=S.zeit.auf.filter(a=>!a.day&&!a.skip&&!a.done),uns=un.reduce((n,a)=>n+ +a.m,0),sk=S.zeit.auf.filter(a=>a.skip);
  const ls=zLessons();
  const prop=zProp?`<section class="card" style="margin:14px 0"><h2>Vorschlag: Plan neu ordnen</h2><p class="empty" style="margin-top:0">Alles Offene bis zur Frist, auf den frühesten Tag mit freiem Fenster, Stunden einer Gruppe der Reihe nach, keine Häppchen. Es passiert nichts, bis du übernimmst.</p>${zProp.ch.length?zProp.ch.map(c=>`<div class="todo"><span>${esc(c.t)} <small>(${c.m} Min)</small></span><small>${c.from?esc(short(parse(c.from))):"offen"} → <b>${c.to?esc(short(parse(c.to))):"Nicht im Zeitplan"}</b></small></div>`).join(""):`<p>Keine Änderung nötig.</p>`}${zProp.stay.length?`<p class="empty">Passt vor der Frist nirgends ganz hinein: ${zProp.stay.map(a=>esc(a.t)+" ("+a.m+" Min)").join("; ")}. Tipp: große Korrekturen mit „In 2 Teile teilen“ aufteilen.</p>`:""}<div class="row"><button class="b p" data-a="zok">Übernehmen</button><button class="b" data-a="zno">Verwerfen</button></div></section>`:"";
  const vs=[0,7].map(o=>{const w=addD(w0,o);let h=`<h2 style="margin-top:10px">${fmt(w,{day:"numeric",month:"numeric"})}–${fmt(addD(w,4),{day:"numeric",month:"numeric"})}${abL(w)}</h2><div class="scroll"><table class="vs"><thead><tr><th></th>${TAGE.map(t=>`<th>${t}</th>`).join("")}</tr></thead><tbody>`;
   S.settings.zeiten.forEach((z,i)=>{let r="",any=false;TAGE.forEach((t,wd)=>{const d=addD(w,wd),k=iso(d),s=schoolDay(d)?slotsFor(d).find(x=>x.i===i):null,g=s&&gidOf(s.l);if(!g){r+=`<td>${s?esc(s.l.f):"–"}</td>`;if(s)any=true;return}any=true;
    const T=S.zeit.auf.filter(a=>a.les===k+"|"+i&&!a.skip),st=T.length?(T.every(a=>a.done)?"☑️":"🔘"):"?";r+=`<td style="background:color-mix(in srgb,${gcol(g)} 25%,var(--paper))"><button data-a="zprep" data-les="${k}|${i}|${esc(g)}" title="${esc(g)}">${st} ${esc(s.l.k)} ${esc(String(s.l.f).slice(0,1))}</button></td>`});if(any)h+=`<tr><th>${i+1}.</th>${r}</tr>`});return h+"</tbody></table></div>"}).join("");
- return`<div class="top"><div><h1>Arbeits<span class="hand">zeit</span></h1>${sjBar()}<p class="sub" style="margin-bottom:10px">Schreibtischzeit als Blöcke ohne Uhrzeit, Mo–Sa, Sonntag frei. ! = am Unterrichtstag selbst geplant, ★ = zählt nicht in der Tagessumme.</p>${weekNav()}</div><button class="b p" data-a="zre">Plan neu ordnen</button></div>${prop}
- <div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))">${cols}</div>
+ return`<div class="top"><div><h1>Arbeits<span class="hand">zeit</span></h1>${sjBar()}<p class="sub" style="margin-bottom:10px">Schreibtischzeit als Blöcke ohne Uhrzeit, zwei Wochen von Samstag bis Freitag, Sonntag frei. Woche 2 ist nur ein Vorschlag. ! = am Unterrichtstag selbst geplant, ★ = zählt nicht in der Tagessumme.</p>${weekNav()}</div><button class="b p" data-a="zre">Plan neu ordnen</button></div>${prop}${tog}
+ ${cols}
  ${un.length?`<section class="card zwarn" style="margin-top:14px"><h2>Nicht im Zeitplan <small style="color:var(--mut)">${uns} Min</small></h2>${un.map(zBlock).join("")}</section>`:""}
  ${sk.length?`<details style="margin-top:10px"><summary>Gestrichen (${sk.length})</summary>${sk.map(a=>`<div class="todo"><span><s>${esc(a.t)}</s> <small>${+a.m} Min</small></span><button class="b s" data-a="zunskip" data-id="${a.id}">wieder einsetzen</button></div>`).join("")}</details>`:""}
  <div class="grid" style="margin-top:16px"><section class="card"><h2>Vorbereitungsstand</h2><p class="empty" style="margin:0">☑️ vorbereitet · 🔘 Block geplant · ? Stand offen – antippen, um einen Block anzulegen.</p>${vs}</section>
@@ -493,10 +500,11 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-a]")
  else if(a==="zunskip"){const x=S.zeit.auf.find(y=>y.id===id);if(x){x.skip=false;save("zeit");render()}}
  else if(a==="zsplit"){const i=S.zeit.auf.findIndex(y=>y.id===id);if(i>=0){const x=S.zeit.auf[i],h=Math.ceil(x.m/2/5)*5,y=Object.assign({},x,{id:uidg(),m:Math.max(5,x.m-h),t:x.t+" (Teil 2)",day:""});x.m=h;if(!/\(Teil 1\)$/.test(x.t))x.t+=" (Teil 1)";S.zeit.auf.splice(i+1,0,y);save("zeit");render()}}
  else if(a==="zre"){zProp=zPlan();render()}
+ else if(a==="zw"){zW=+b.dataset.n;render()}
  else if(a==="zok"){if(zProp)zProp.ch.forEach(c=>{const x=S.zeit.auf.find(y=>y.id===c.id);if(x)x.day=c.to});zProp=null;save("zeit");render()}
  else if(a==="zno"){zProp=null;render()}
  else if(a==="zprep"){zLes=b.dataset.les;render();document.querySelector("[data-f=zprep] select[name=les]")?.focus()}
- else if(a==="zverw"){const w=iso(wk),fr=iso(addD(wk,4)),sa=iso(addD(wk,5));[["WebUntis",10,fr],["E-Mails",30,fr],["Schreibtisch und Ordner",25,sa],["Woche planen",20,sa]].forEach(([t,m,d])=>S.zeit.auf.push({id:uidg(),t,sub:"Verwaltung KW "+w,m,c:"a",frist:"",fT:"",day:d,ns:false,done:false,skip:false,les:""}));save("zeit");render()}
+ else if(a==="zverw"){const w=iso(wk),fr=iso(addD(wk,4)),sa=iso(addD(wk,5));[["WebUntis",10,fr],["E-Mails",30,fr],["Schreibtisch und Ordner",25,sa],["Woche planen",20,sa]].forEach(([t,m,d])=>{if(!S.zeit.auf.some(x=>x.t===t&&zWo(x)===w))S.zeit.auf.push({id:uidg(),t,sub:"Verwaltung KW "+w,wo:w,m,c:"a",frist:"",fT:"",day:d,ns:false,done:false,skip:false,les:""})});save("zeit");render()}
  else if(a==="impz"){doImportZeit();st("Arbeitszeit übernommen ✓");go("zeit")}
  else if(a==="gofolge"){selG=b.dataset.g;go("folgen")}
  else if(a==="selg"){selG=b.dataset.g;render()}
@@ -544,7 +552,7 @@ document.addEventListener("change",e=>{const t=e.target,a=t.dataset.a;if(!a)retu
  else if(a==="aus"){const A=S.settings.aus=(S.settings.aus||[]).filter(x=>x!==vDate&&x>=iso(addD(new Date(),-60)));if(t.checked)A.push(vDate);save("settings");render()}
  else if(a==="vdate"){vDate=t.value||TODAY();vOut="";render()}
  else if(a==="zdone"){const x=S.zeit.auf.find(y=>y.id===t.dataset.id);if(x){x.done=t.checked;save("zeit");render()}}
- else if(a==="zf"){const x=S.zeit.auf.find(y=>y.id===t.dataset.id);if(x){const k=t.dataset.k;x[k]=k==="ns"?t.checked:k==="m"?Math.max(5,+t.value||5):t.value;save("zeit");if(k!=="t")render()}}
+ else if(a==="zf"){const x=S.zeit.auf.find(y=>y.id===t.dataset.id);if(x){const k=t.dataset.k;x[k]=k==="ns"?t.checked:k==="m"?Math.max(5,+t.value||5):k==="ist"?(t.value===""?"":Math.max(0,+t.value)):t.value;save("zeit");if(k!=="t")render()}}
  else if(a==="zwin"){const v=t.value===""?null:Math.max(0,+t.value);if(v==null)delete S.zeit.tage[t.dataset.d];else S.zeit.tage[t.dataset.d]=v;save("zeit");render()}
  else if(a==="zfen"){S.zeit[t.dataset.f][t.dataset.t]=Math.max(0,+t.value||0);save("zeit");render()}
  else if(a==="zfak"){S.zeit.zf[t.dataset.s][t.dataset.k]=Math.max(0,+t.value||0);save("zeit")}
