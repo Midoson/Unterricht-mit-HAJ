@@ -62,6 +62,7 @@ Der Planer holt den Eingang ab, sobald er offen ist oder das nächste Mal geöff
 - `thema`: der kurze Name, so wie die Stunde im Planer und im Obsidian-Wochenplaner erscheinen soll.
 - `obsidian`: der **genaue Dateiname der Stundennotiz in Obsidian, ohne `.md`**, Zeichen für Zeichen (Bindestriche, eckige Klammern, Leerzeichen). Daraus wird beim Wochen-Export `[[obsidian|thema]]`. Ein falscher Name ergibt in Obsidian einen toten Link. Den Namen deshalb aus der fertigen Stunde übernehmen, nicht neu bilden.
 - `doppel: true`: Die Stunde füllt eine Doppelstunde (beide Stunden). Ohne `doppel` belegt sie eine Einzelstunde. In einer Doppelstunde stehen dann zwei Stunden hintereinander, die beim Export mit „+“ verbunden werden.
+- `leistung: true`: Die Stunde ist eine Leistungsüberprüfung (Klassenarbeit, Test, HÜ) und wird im Planer gelb unterlegt. Meist zusammen mit `datum` und `fest: true`. `leistung: false` nimmt die Markierung wieder weg.
 - **`id` immer mitgeben** und für dieselbe Stunde gleich lassen. Gibt es die `id` schon, wird die Stunde **überarbeitet** statt doppelt angelegt (Regel 12: ersetzen statt ergänzen).
 - `kopien`: eine Zeile je Kopiervorlage. Ohne Zahl rechnet der Planer mit der Klassengröße, mit „2×“ am Anfang mit dieser Anzahl.
 - `pack`: was eingepackt werden muss, eine Zeile je Sache.
