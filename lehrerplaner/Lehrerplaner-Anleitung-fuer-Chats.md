@@ -1,6 +1,6 @@
 # Lehrerplaner – Anleitung für Chats
 
-Diese Datei gehört in jedes Projekt, das mit dem Lehrerplaner arbeitet (Schulplaner/Arbeitszeit, Unterrichtsplanung, Reihenplanung). Sie ersetzt für die Wochenplanung `07_Wochenplan-Seite.md`.
+Diese Datei gehört in jedes Projekt, das mit dem Lehrerplaner arbeitet (Schulplaner/Arbeitszeit, Unterrichtsplanung, Reihenplanung). Im Wochenplanungs-Projekt liegt sie als `07_Lehrerplaner.md` und ersetzt `07_Wochenplan-Seite.md`.
 
 ## Wo der Planer liegt
 
@@ -64,6 +64,7 @@ Der Planer holt den Eingang ab, sobald er offen ist oder das nächste Mal geöff
 - **`id` immer mitgeben** und für dieselbe Stunde gleich lassen. Gibt es die `id` schon, wird die Stunde **überarbeitet** statt doppelt angelegt (Regel 12: ersetzen statt ergänzen).
 - `kopien`: eine Zeile je Kopiervorlage. Ohne Zahl rechnet der Planer mit der Klassengröße, mit „2×“ am Anfang mit dieser Anzahl.
 - `pack`: was eingepackt werden muss, eine Zeile je Sache.
+- `nach`: `id` einer vorhandenen Stunde; die neue Stunde kommt direkt dahinter (für die Stunden einer Reihe). Ohne `nach` und ohne `datum` kommt sie ans Ende der offenen Stunden.
 - `datum` ohne `fest`: Die Stunde wird so eingereiht, dass sie auf diesen Tag fällt. Fällt vorher etwas aus, rückt sie mit.
 - `datum` mit `"fest": true`: Die Stunde bleibt an diesem Tag (📌), z. B. eine Kursarbeit. Sie belegt alle Stunden der Lerngruppe an diesem Tag.
 - Weglassen, was sich nicht ändern soll. Nur mitgeschickte Felder werden überschrieben.

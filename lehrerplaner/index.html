@@ -192,6 +192,7 @@ const pad=n=>String(n).padStart(2,"0");
 const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const parse=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
 const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const curWk=()=>{const d=new Date();return monday([0,6].includes(d.getDay())?new Date(d.getFullYear(),d.getMonth(),d.getDate()+2):d)};
 const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const fmt=(d,o)=>d.toLocaleDateString("de-DE",o||{weekday:"long",day:"numeric",month:"long"});
 const short=d=>fmt(d,{weekday:"short",day:"numeric",month:"numeric"});
@@ -296,7 +297,7 @@ function ingest(items){let n=0,tN=0;const F=["thema","note","ziel","mat","kopien
   if(x.loeschen){const i=A.findIndex(y=>y.id===x.id);if(i>=0){A.splice(i,1);n++}return}
   let L=x.id&&A.find(y=>y.id===x.id);
   if(!L){L={id:x.id||uidg(),thema:"",ziel:"",mat:"",kopien:"",pack:"",ha:"",done:""};
-   if(x.datum&&!x.fest){FLOW=null;const P=flow().P,i=A.findIndex(y=>!y.done&&!y.fix&&P[y.id]&&P[y.id]>=x.datum);if(i>=0)A.splice(i,0,L);else A.push(L)}else A.push(L)}
+   if(x.nach&&A.some(y=>y.id===x.nach)){A.splice(A.findIndex(y=>y.id===x.nach)+1,0,L)}else if(x.datum&&!x.fest){FLOW=null;const P=flow().P,i=A.findIndex(y=>!y.done&&!y.fix&&P[y.id]&&P[y.id]>=x.datum);if(i>=0)A.splice(i,0,L);else A.push(L)}else A.push(L)}
   if(x.doppel!=null){if(x.doppel)L.ds=true;else delete L.ds}F.forEach(k=>{const v=x[k==="mat"?"material":k==="note"?"obsidian":k]??x[k];if(v!=null)L[k]=String(v)});if(x.fest&&x.datum)L.fix=String(x.datum);if(x.fest===false)delete L.fix;FLOW=null;n++}catch(e){}});
  if(n){save("folgen");save("zeit");if(tN)save("termine")}return n}
 function watchInbox(d,id){try{const col=d.collection("data/users/"+id+"/lists/eingang");col.onSnapshot(async snap=>{const docs=(snap.docs||[]).slice().sort((a,b)=>String((a.data()||{}).zeit||a.id).localeCompare(String((b.data()||{}).zeit||b.id)));if(!docs.length)return;
@@ -306,7 +307,7 @@ const lessonAt=(k,i,g)=>flow().F[k+"|"+i+"|"+g];
 const mats=t=>String(t||"").split(/\n/).map(x=>x.trim()).filter(Boolean).map(x=>{const m=x.match(/https:\/\/\S+/);if(!m)return`<span>${esc(x)}</span>`;let lab=x.replace(m[0],"").replace(/[|:–-]\s*$/,"").trim();if(!lab)try{lab=new URL(m[0]).hostname}catch(e){lab="Link"}return`<a href="${esc(m[0])}" target="_blank" rel="noopener">${esc(lab)} ↗</a>`}).join("");
 const startT=z=>String(z).split(/[–-]/)[0].trim();
 let view=location.hash.slice(1);if(!ALLV.includes(view))view="heute";
-let tplan="A",calM=new Date(),selDay=TODAY(),wk=monday(new Date()),selCell=null,klasse=null,vDate=TODAY(),vOut="",selG=null,todoF="Alle",notizF="Alle",ebK=null,ebOut="";
+let tplan="A",calM=new Date(),selDay=TODAY(),wk=curWk(),selCell=null,klasse=null,vDate=TODAY(),vOut="",selG=null,todoF="Alle",notizF="Alle",ebK=null,ebOut="";
 function countdown(){const nf=nextFerien();if(!nf)return"";const[f,fn]=nf,a=parse(TODAY()),b=parse(f),days=Math.round((b-a)/864e5);if(days<0)return"";let sd=0;for(let d=new Date(a);d<b;d=addD(d,1))if(schoolDay(d))sd++;
  return`<div class="badge"><small>Bis zu den ${esc(fn)}</small><b>${days}</b> Tage<small>${sd} Schultage</small></div>`}
 function motto(d){const m=S.settings.mottos;if(!m.length)return"";const n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);return`<p class="motto">„${esc(m[n%m.length])}“</p>`}
@@ -537,7 +538,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-a]")
  else if(a==="tplan"){tplan=b.dataset.w;render()}
  else if(a==="abswap"){S.settings.abRef=iso(isB(new Date())?monday(new Date()):addD(monday(new Date()),7));save("settings");render()}
  else if(a==="imp"){if(!b.dataset.sure&&(Object.keys(S.plan).length||Object.keys(S.planB).length)){b.dataset.sure=1;b.textContent="Dein Stundenplan wird ersetzt – zum Bestätigen nochmal tippen";return}doImport();st("Aus dem Wochenplan übernommen ✓");go("heute")}
- else if(a==="wk"){const n=+b.dataset.n;wk=n?addD(wk,n):monday(new Date());wOut="";render()}
+ else if(a==="wk"){const n=+b.dataset.n;wk=n?addD(wk,n):curWk();wOut="";render()}
  else if(a==="delprep"){e.preventDefault();const k=b.dataset.w||iso(wk);S.prep[k]=(S.prep[k]||[]).filter(x=>x.id!==id);save("prep");render()}
  else if(a==="ebk"){ebK=b.dataset.k;render()}
  else if(a==="addles"){(S.folgen[selG]=S.folgen[selG]||[]).push({id:uidg(),thema:"",ziel:"",mat:"",kopien:"",ha:"",done:""});save("folgen");render();const ins=document.querySelectorAll('[data-a=lf][data-k=thema]');ins[ins.length-1]?.focus()}
