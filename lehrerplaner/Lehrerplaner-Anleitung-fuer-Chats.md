@@ -1,0 +1,90 @@
+# Lehrerplaner – Anleitung für Chats
+
+Diese Datei gehört in jedes Projekt, das mit dem Lehrerplaner arbeitet (Schulplaner/Arbeitszeit, Unterrichtsplanung, Reihenplanung). Sie ersetzt für die Wochenplanung `07_Wochenplan-Seite.md`.
+
+## Wo der Planer liegt
+
+- Artefakt: **Mein Lehrerplaner**
+- Slug: `5f2c3945-84c9-4612-89c9-e2c79d0e2b15`
+- Link: https://claude.ai/artifact/Ckdrw8DK2y55MrTgheGwqv
+- Die Daten sind privat und liegen unter `data/users/<id>/…`. Die `<id>` liefert `db_whoami` mit dem Slug. Nicht raten, immer abfragen.
+
+## Lesen (db_get)
+
+Jeder Bereich ist ein Dokument `data/users/<id>/<schlüssel>` mit einem Feld `v`. `v` ist ein JSON-Text und muss erst geparst werden.
+
+| Schlüssel | Inhalt |
+|---|---|
+| `zeit` | Arbeitszeit: Fenster `fA`/`fB` (Woche A/B, Minuten pro Tag), `tage` (Ausnahmen pro Datum), `auf` (Schreibtisch-Blöcke) |
+| `folgen` | Stundenfolgen je Lerngruppe: Liste von Stunden `{id, thema, ziel, mat, kopien, pack, ha, done, slot, fix}` |
+| `grob` | Grobplanung je Lerngruppe: `meta` (Klassengröße, Infos, Themen) und `w` (Wochen ab Montag: `z` = Mo–Fr, `e` = Einheit, `b` = Bemerkung) |
+| `plan`, `planB` | Stundenplan Woche A und B (`"Mo-1": {k, f, r}`) |
+| `settings` | u. a. `abRef` (ein Montag der Woche A), `zeiten`, `aus` (Tage, an denen die Lehrerin fehlt) |
+| `termine` | Kalendertermine |
+
+Ein Schreibtisch-Block in `zeit.auf` sieht so aus:
+`{id, t, sub, m (Minuten), c ("v" Vorbereitung, "k" Korrektur, "a" Verwaltung), g (Lerngruppe), frist, fT, day (geplanter Tag), ns (★ nicht nötig), done (abgehakt), skip (gestrichen), les ("Datum|Stundenindex")}`.
+Für den Wochencheck und den Feierabend zählen `done` und `skip`.
+
+## Schreiben: nur über den Eingangskorb
+
+**Nie direkt in `folgen`, `zeit` oder andere Dokumente schreiben.** Der Planer hält seinen Stand im Speicher und würde eine direkte Änderung beim nächsten Speichern überschreiben.
+
+Stattdessen pro Eintrag **ein neues Dokument** anlegen (db_write, `op: "set"`):
+
+`data/users/<id>/lists/eingang/<eindeutige-id>`
+
+Der Planer holt den Eingang ab, sobald er offen ist oder das nächste Mal geöffnet wird. Er sortiert die Einträge ein und löscht dann die Eingangsdokumente. Ein leerer Eingang heißt also: alles ist übernommen.
+
+### Eine Stunde eintragen oder überarbeiten
+
+```json
+{
+  "gruppe": "LK 11 Deutsch",
+  "id": "lk11-emilia-07",
+  "thema": "Emilia Galotti: Odoardos Entscheidung",
+  "ziel": "Ich kann Odoardos Handeln aus dem Bürgerlichen Trauerspiel heraus deuten.",
+  "material": "Reclam S. 80–86\nhttps://…",
+  "kopien": "AB Figurenkonstellation\n2× Folie Tafelbild",
+  "pack": "Reclam-Klassensatz",
+  "ha": "S. 87–90 lesen",
+  "datum": "2026-12-17",
+  "fest": false,
+  "zeit": "2026-12-08T10:15"
+}
+```
+
+- `gruppe` wie im Planer (z. B. „5b Mathe“, „9ad Mathe“, „10AD Mathe“, „GK 12 Deutsch“, „GK 12 Mathe“, „LK 11 Deutsch“). Schreibweisen wie „11 LK Deutsch“ werden auch erkannt.
+- **`id` immer mitgeben** und für dieselbe Stunde gleich lassen. Gibt es die `id` schon, wird die Stunde **überarbeitet** statt doppelt angelegt (Regel 12: ersetzen statt ergänzen).
+- `kopien`: eine Zeile je Kopiervorlage. Ohne Zahl rechnet der Planer mit der Klassengröße, mit „2×“ am Anfang mit dieser Anzahl.
+- `pack`: was eingepackt werden muss, eine Zeile je Sache.
+- `datum` ohne `fest`: Die Stunde wird so eingereiht, dass sie auf diesen Tag fällt. Fällt vorher etwas aus, rückt sie mit.
+- `datum` mit `"fest": true`: Die Stunde bleibt an diesem Tag (📌), z. B. eine Kursarbeit. Sie belegt alle Stunden der Lerngruppe an diesem Tag.
+- Weglassen, was sich nicht ändern soll. Nur mitgeschickte Felder werden überschrieben.
+- Stunde löschen: `{"gruppe": "…", "id": "…", "loeschen": true}`.
+- `zeit` ist optional und legt die Reihenfolge fest, wenn mehrere Einträge auf einmal kommen.
+
+### Einen Schreibtisch-Block eintragen oder ändern (Wochencheck)
+
+```json
+{
+  "typ": "aufgabe",
+  "id": "kw51-lk11-korrektur",
+  "t": "LK 11: 13 Vorträge bewerten",
+  "sub": "Korrektur, 45 Min pro Vortrag laut 02",
+  "m": 585,
+  "c": "k",
+  "g": "LK 11 Deutsch",
+  "frist": "2026-12-22",
+  "day": "2026-12-19"
+}
+```
+
+- Gleiche `id` überschreibt den Block. `{"typ": "aufgabe", "id": "…", "loeschen": true}` entfernt ihn.
+- Für den Wochenplan nach dem Wochencheck: alte Blöcke der Woche löschen bzw. per `id` ersetzen, damit es pro Sache nur einen gültigen Stand gibt (Regel 12).
+
+## Prüfen
+
+Nach dem Schreiben mit `db_list` auf `data/users/<id>/lists/eingang` nachsehen:
+- Liegt der Eintrag noch dort, war der Planer seitdem nicht geöffnet. Die Lehrerin soll ihn einmal öffnen.
+- Ist der Eingang leer, steht der Eintrag im Planer. Das kann man mit db_get auf `folgen` oder `zeit` bestätigen.
