@@ -62,5 +62,9 @@ Leserbriefe verfassen ([Link](https://unterricht-mit-haj.netlify.app/leserbrief-
 Adventskalender Mathe ([Link](https://unterricht-mit-haj.netlify.app/scripts/mathe-adventskalender-2026))
 Adventskalender Deutsch ([Link](https://unterricht-mit-haj.netlify.app/scripts/adventskalender-literatur-2026))
 
+Brettspiel - Emilia Galotti ([Link](https://unterricht-mit-haj.netlify.app/scripts/EmiliaGalotti))
+Brettspiel - Mathe Klasse 9 ([Link](https://unterricht-mit-haj.netlify.app/scripts/mathe-winterreise_aufgabenkarten)) 
+
+
 
 
