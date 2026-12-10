@@ -244,7 +244,9 @@ const pal=()=>PALS[S.settings.stil]||PALS.pastell;
 const gcol=g=>{if(!g)return"var(--line)";const i=groups().findIndex(x=>x.g===g);let h=i;if(i<0){h=0;for(const c of g)h=(h*31+c.charCodeAt(0))>>>0}return pal()[h%8]};
 function save(k){FLOW=null;G=null;try{localStorage.setItem("lp_"+k,JSON.stringify(S[k]))}catch(e){}
  if(!loaded){dirty.add(k);return}if(!db)return;clearTimeout(timers[k]);
- timers[k]=setTimeout(async()=>{try{st("Speichert …");await db.collection("data/users/"+uid).doc(k).set({v:JSON.stringify(S[k])});st("Gespeichert ✓")}catch(e){st("Speichern fehlgeschlagen – lokal gesichert")}},600)}
+ pend.add(k);const my=ver[k]=(ver[k]||0)+1;const go=async n=>{if(my!==ver[k])return;if(!fresh.has(k)&&n<20){timers[k]=setTimeout(()=>go(n+1),1000);return}try{st("Speichert …");const v=JSON.stringify(S[k]);seen[k]=v;await db.collection("data/users/"+uid).doc(k).set({v});st("Gespeichert ✓")}catch(e){st("Speichern fehlgeschlagen – lokal gesichert")}if(my===ver[k])pend.delete(k)};timers[k]=setTimeout(()=>go(0),600)}
+const pend=new Set(),fresh=new Set(),seen={},ver={};let rPend=false;
+function liveRender(){const a=document.activeElement;if(a&&a.matches&&a.matches("input:not([type=checkbox]),textarea,select")){if(!rPend){rPend=true;a.addEventListener("blur",()=>{rPend=false;setTimeout(render,50)},{once:true})}return}render()}
 const isB=d=>{if(!S.settings.ab||!S.settings.abRef)return false;const n=Math.round((monday(d)-parse(S.settings.abRef))/(7*864e5));return Math.abs(n)%2===1};
 const abL=d=>S.settings.ab&&S.settings.abRef?(isB(d)?" · Woche B":" · Woche A"):"";
 const slotsFor=d=>{const wd=(d.getDay()+6)%7;if(wd>4)return[];const P=isB(d)?S.planB:S.plan;return S.settings.zeiten.map((z,i)=>({i,z,l:P[TAGE[wd]+"-"+(i+1)]})).filter(s=>s.l&&(s.l.k||s.l.f))};
@@ -669,8 +671,10 @@ document.addEventListener("submit",e=>{e.preventDefault();const f=e.target,fd=ne
 render();
 (async()=>{const to=setTimeout(()=>{if(!loaded){st("Nur auf diesem Gerät gespeichert");loaded=true;seedGrob();render()}},10000);
  try{const d=await claude.use("db"),u=await claude.use("user");if(!d||!u)throw 0;const id=await u.id();
-  const snaps=await Promise.all(KEYS.map(k=>d.collection("data/users/"+id).doc(k).get()));clearTimeout(to);
-  snaps.forEach((s,i)=>{const k=KEYS[i];if(s.exists&&!dirty.has(k)){try{S[k]=JSON.parse(s.data().v)}catch(e){}}});fixS();FLOW=null;G=null;
+  const snaps=await Promise.all(KEYS.map(k=>new Promise(res=>{let first=true;try{d.collection("data/users/"+id).doc(k).onSnapshot(sn=>{const md=sn.metadata||{};if(!md.fromCache)fresh.add(k);
+    if(first){first=false;res(sn);return}if(md.hasPendingWrites||!sn.exists)return;const v=(sn.data()||{}).v;if(typeof v!=="string"||v===seen[k]||pend.has(k))return;seen[k]=v;if(v===JSON.stringify(S[k]))return;
+    try{S[k]=JSON.parse(v);fixS();FLOW=null;G=null;st("Von anderem Gerät aktualisiert ✓");liveRender()}catch(e){}},()=>{if(first){first=false;res({exists:false})}})}catch(e){res({exists:false})}})));clearTimeout(to);
+  snaps.forEach((s,i)=>{const k=KEYS[i];if(s.exists&&!dirty.has(k)){try{const v=s.data().v;seen[k]=v;S[k]=JSON.parse(v)}catch(e){}}});fixS();FLOW=null;G=null;
   db=d;uid=id;loaded=true;dirty.forEach(k=>save(k));dirty.clear();seedGrob();watchInbox(d,id);try{d.collection("data/users/"+id).doc("noten").delete()}catch(e){}st("Synchronisiert ✓");render()}
  catch(e){clearTimeout(to);loaded=true;seedGrob();render();st("Nur auf diesem Gerät gespeichert")}})();
 (async()=>{try{dlCap=await claude.use("downloads");if(dlCap&&view==="jahr")render()}catch(e){}})();
