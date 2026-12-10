@@ -34,7 +34,7 @@ nav button[aria-current=true]{background:var(--paper);border-color:var(--ink)}
 .chip{font:600 13px Nunito,sans-serif;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:999px;padding:3px 10px;cursor:pointer;min-height:30px}
 .chip.on{background:var(--ink);color:var(--paper)}
 #pop{display:contents}
-.status{font-size:13px;color:var(--mut);margin:14px 8px 0}
+.status{font-size:13px;color:var(--mut);margin:6px 8px 0}.savebox{margin:10px 4px 12px}.savebox .b{width:100%}
 .tabs{display:flex;flex-direction:column;gap:5px;padding:24px 0 0;position:sticky;top:0;height:100vh}
 .tabs button{all:unset;cursor:pointer;writing-mode:vertical-rl;font-size:12px;font-weight:700;padding:12px 6px;border-radius:0 10px 10px 0;background:color-mix(in srgb,var(--c) 45%,var(--paper));border:1px solid color-mix(in srgb,var(--c) 70%,var(--paper));text-align:center}
 .tabs button.now{outline:2px solid var(--ink)}
@@ -88,6 +88,7 @@ label{font-size:13px;color:var(--mut);font-weight:700;display:block}
 .cell{all:unset;cursor:pointer;border-radius:9px;min-height:54px;padding:6px;font-size:13px;border:1px dashed var(--line);line-height:1.3}
 .cell b{display:block;font-size:14px}.cell.sel{outline:3px solid var(--acc)}
 .wkrows{display:grid;gap:12px;margin-top:14px}.wkday{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:14px;align-items:start}.wkday>h2{margin:2px 0 0;line-height:1.2}.wkday>h2 small{display:block;color:var(--mut);font-size:14px;margin-top:2px}.wkt{border-width:3px}.wkg{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}.zday{grid-template-columns:9.5em minmax(0,1fr)}.zday h2{margin:2px 0 0;line-height:1.2}.zday h2 small{display:block;color:var(--mut);font-size:14px;margin-top:2px}.zday .zbar{margin:8px 0 0}.zwl{display:block;margin-top:6px;color:var(--mut)}.zg{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));align-items:start}.zg>.zfull{grid-column:1/-1}.zg .zb{margin:0}.zg .zfree{align-self:stretch;display:grid;place-items:center}
+.wk2{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:560px){.wk2{grid-template-columns:1fr;gap:6px}.wk2>div:nth-child(2n){margin-bottom:12px}}.wkfree{border:1.5px dashed var(--line);border-radius:10px;color:var(--mut);font-size:13px;display:grid;place-items:center;min-height:52px}
 .wkn{display:block;font-size:12px;font-weight:700;color:var(--mut);margin:0 0 3px 3px}@media(max-width:700px){.wkday,.zday{grid-template-columns:1fr;gap:8px}.wkday>h2 small,.zday h2 small{display:inline;margin-left:6px}}
 .cols{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(185px,1fr))}
 .cols>form,.cols .card{align-content:start}
@@ -146,7 +147,7 @@ td input.g{min-height:36px;width:4.2em;text-align:center;padding:4px}
 .sjb{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px;color:var(--mut);margin:8px 0 4px}.sjb b{color:var(--ink)}.segs{display:inline-flex;gap:3px}.segs i{width:14px;height:10px;border-radius:3px;background:var(--line)}.segs i.on{background:var(--acc)}
 details summary{cursor:pointer;font-size:13px;color:var(--mut);margin-top:4px}
 @media(max-width:1100px){.app{grid-template-columns:220px minmax(0,1fr)}.tabs{display:none}}
-@media(max-width:820px){.app{grid-template-columns:1fr;align-content:start}aside{position:static;height:auto;padding:10px}nav{flex-direction:row;overflow-x:auto;align-items:center}nav button,nav .out-btn{flex:none}.sec,.subjects,.stylepick,.yr{display:none}.out-btn{display:inline-block;margin:8px 4px 0;padding:8px 14px}.grid{grid-template-columns:1fr}.day{min-height:54px}.day em{display:none}.day.has::after{content:"•";color:var(--acc);font-size:18px}}
+@media(max-width:820px){.savebox{display:flex;align-items:center;gap:8px;margin:6px 4px}.savebox .b{width:auto;min-height:0;padding:4px 10px;font-size:13px}.savebox .status{margin:0}.app{grid-template-columns:1fr;align-content:start}aside{position:static;height:auto;padding:10px}nav{flex-direction:row;overflow-x:auto;align-items:center}nav button,nav .out-btn{flex:none}.sec,.subjects,.stylepick,.yr{display:none}.out-btn{display:inline-block;margin:8px 4px 0;padding:8px 14px}.grid{grid-template-columns:1fr}.day{min-height:54px}.day em{display:none}.day.has::after{content:"•";color:var(--acc);font-size:18px}}
 @media(max-width:600px){.tt{grid-template-columns:2.6em repeat(5,minmax(0,1fr))}.cell{font-size:11px;padding:4px}.cell b{font-size:12px}}
 .ov .cur{display:none}.gwrap{overscroll-behavior:contain}
 @media(max-width:700px){.gwrap{max-height:none;overflow:visible;padding:0 12px}.gt,.gt tbody{display:block;width:100%}.gt thead{display:none}
@@ -165,8 +166,8 @@ details summary{cursor:pointer;font-size:13px;color:var(--mut);margin-top:4px}
 <div class="app">
 <aside>
 <div class="brand">Mein Lehrerplaner</div><div class="yr" id="yr"></div>
+<div class="savebox"><button class="b s" data-a="saveall" title="Alle Änderungen sofort speichern">💾 Jetzt speichern</button><p class="status" id="st">Wird geladen …</p></div>
 <nav id="nav"></nav>
-<p class="status" id="st">Wird geladen …</p>
 </aside>
 <main id="main"><h1>Einen Moment …</h1></main><div id="pop"></div>
 <div class="tabs" id="tabs"></div>
@@ -244,8 +245,13 @@ const pal=()=>PALS[S.settings.stil]||PALS.pastell;
 const gcol=g=>{if(!g)return"var(--line)";const i=groups().findIndex(x=>x.g===g);let h=i;if(i<0){h=0;for(const c of g)h=(h*31+c.charCodeAt(0))>>>0}return pal()[h%8]};
 function save(k){FLOW=null;G=null;try{localStorage.setItem("lp_"+k,JSON.stringify(S[k]))}catch(e){}
  if(!loaded){dirty.add(k);return}if(!db)return;clearTimeout(timers[k]);
- pend.add(k);const my=ver[k]=(ver[k]||0)+1;const go=async n=>{if(my!==ver[k])return;if(!fresh.has(k)&&n<20){timers[k]=setTimeout(()=>go(n+1),1000);return}try{st("Speichert …");const v=JSON.stringify(S[k]);seen[k]=v;await db.collection("data/users/"+uid).doc(k).set({v});st("Gespeichert ✓")}catch(e){st("Speichern fehlgeschlagen – lokal gesichert")}if(my===ver[k])pend.delete(k)};timers[k]=setTimeout(()=>go(0),600)}
-const pend=new Set(),fresh=new Set(),seen={},ver={};let rPend=false;
+ pend.add(k);const my=ver[k]=(ver[k]||0)+1;const go=async n=>{if(my!==ver[k])return;if(!fresh.has(k)&&n<20){timers[k]=setTimeout(()=>go(n+1),1000);return}try{st("Speichert …");const v=JSON.stringify(S[k]);seen[k]=v;await db.collection("data/users/"+uid).doc(k).set({v});st("Gespeichert ✓ "+hm())}catch(e){st("Speichern fehlgeschlagen – lokal gesichert")}if(my===ver[k])pend.delete(k)};timers[k]=setTimeout(()=>go(0),600)}
+const pend=new Set(),fresh=new Set(),seen={},ver={};
+const hm=()=>new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+async function flushAll(manual){if(!db){if(manual)st("Nur auf diesem Gerät gespeichert (keine Verbindung)");return}const ks=[...pend];if(!ks.length){if(manual)st("Alles gespeichert ✓ "+hm());return}
+ if(manual)st("Speichert …");let ok=true;for(const k of ks){clearTimeout(timers[k]);const my=ver[k]=(ver[k]||0)+1;try{const v=JSON.stringify(S[k]);seen[k]=v;await db.collection("data/users/"+uid).doc(k).set({v});if(my===ver[k])pend.delete(k)}catch(e){ok=false}}
+ st(ok?"Gespeichert ✓ "+hm():"Speichern fehlgeschlagen – lokal gesichert")}
+addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flushAll(false)});addEventListener("pagehide",()=>flushAll(false));let rPend=false;
 function liveRender(){const a=document.activeElement;if(a&&a.matches&&a.matches("input:not([type=checkbox]),textarea,select")){if(!rPend){rPend=true;a.addEventListener("blur",()=>{rPend=false;setTimeout(render,50)},{once:true})}return}render()}
 const isB=d=>{if(!S.settings.ab||!S.settings.abRef)return false;const n=Math.round((monday(d)-parse(S.settings.abRef))/(7*864e5));return Math.abs(n)%2===1};
 const abL=d=>S.settings.ab&&S.settings.abRef?(isB(d)?" · Woche B":" · Woche A"):"";
@@ -408,7 +414,7 @@ function obsWeek(w,nurGehalten){const M=Object.assign({},OBS_MAP,S.settings.obs|
  const e=addD(w,6),df=x=>fmt(x,{day:"2-digit",month:"long",year:"numeric"});
  return`### KW ${kwOf(w)} – ${df(w)} bis ${df(e)}\n\`\`\`dataviewjs\n${OBS_HEAD}\n\n// ── Die Woche ────────────────────────────────────────────────\n// [Tag, Stunde, Kurs, Lerngruppe, Thema, [Material], Notiz?]\nconst stunden = [\n${lines.join("\n")}\n];\n\n${OBS_TAIL}\n\`\`\`\n`}
 let wOut="",wHeld=true;
-function vWoche(){return`<h1>Diese <span class="hand">Woche</span></h1><p class="sub">Hake gehaltene Stunden ab. Nicht geschafft? Einfach offen lassen – alles Weitere rückt automatisch einen Termin nach.</p>${weekNav()}<div class="wkrows">${TAGE.map((t,wd)=>{const d=addD(wk,wd),k=iso(d),sl=slotsFor(d);return`<section class="card wkday ${k===TODAY()?"wkt":""}"><h2>${TAGL[wd]} <small>${d.getDate()}.${d.getMonth()+1}.${k===TODAY()?" · heute":""}</small></h2><div style="min-width:0">${isAus(k)?`<p class="note" style="margin-top:0">Ganzer Tag fällt aus${ausGr(k)?": "+esc(ausGr(k)):""}.</p>`:""}${isFrei(k)?`<p class="empty" style="margin:0">Unterrichtsfrei</p>`:sl.length?`<div class="wkg">${sl.map(s=>`<div><span class="wkn">${s.i+1}. Std.${s.z?" · "+esc(startT(s.z)):""}</span>${lesCard(d,s,true)}</div>`).join("")}</div>`:`<p class="empty" style="margin:0">Keine Stunden.</p>`}${xBlock(k,isFrei(k)?[]:sl)}</div></section>`}).join("")}</div>
+function vWoche(){return`<h1>Diese <span class="hand">Woche</span></h1><p class="sub">Hake gehaltene Stunden ab. Nicht geschafft? Einfach offen lassen – alles Weitere rückt automatisch einen Termin nach.</p>${weekNav()}<div class="wkrows">${TAGE.map((t,wd)=>{const d=addD(wk,wd),k=iso(d),sl=slotsFor(d);return`<section class="card wkday ${k===TODAY()?"wkt":""}"><h2>${TAGL[wd]} <small>${d.getDate()}.${d.getMonth()+1}.${k===TODAY()?" · heute":""}</small></h2><div style="min-width:0">${isAus(k)?`<p class="note" style="margin-top:0">Ganzer Tag fällt aus${ausGr(k)?": "+esc(ausGr(k)):""}.</p>`:""}${isFrei(k)?`<p class="empty" style="margin:0">Unterrichtsfrei</p>`:sl.length?`<div class="wkg wk2">${(()=>{const by={};sl.forEach(s=>by[s.i]=s);const mx=Math.max(...sl.map(s=>s.i));let h="";for(let p=0;p<=mx;p+=2){const a=by[p],c=by[p+1];if(!a&&!c)continue;h+=[[a,p],[c,p+1]].map(([s,i])=>s?`<div><span class="wkn">${i+1}. Std.${s.z?" · "+esc(startT(s.z)):""}</span>${lesCard(d,s,true)}</div>`:`<div class="wkgap"><span class="wkn">${i+1}. Std.</span><div class="wkfree">frei</div></div>`).join("")}return h})()}</div>`:`<p class="empty" style="margin:0">Keine Stunden.</p>`}${xBlock(k,isFrei(k)?[]:sl)}</div></section>`}).join("")}</div>
  <section class="card" style="margin-top:16px"><h2>Woche für Obsidian exportieren</h2><p class="empty" style="margin-top:0">Erzeugt den Block für deinen Wochenplaner (KW-Überschrift + <code>dataviewjs</code>). Hat eine Stunde einen Obsidian-Namen, wird sie als <code>[[Name|Thema]]</code> verlinkt. Notizen der Woche landen im Feld „Notiz“.</p><label class="chk"><input type="checkbox" data-a="wheld" ${wHeld?"checked":""}> nur gehaltene Stunden (abgehakt)</label><div class="row" style="margin-top:8px"><button class="b p" data-a="wexp">Markdown erzeugen</button>${wOut?`<button class="b" data-a="wcopy">Kopieren</button>${dlCap?`<button class="b" data-a="wdl">Als .md herunterladen</button>`:""}`:""}</div>${wOut?`<textarea id="wout" rows="10" readonly style="margin-top:10px;font-family:monospace;font-size:12px">${esc(wOut)}</textarea>`:""}</section>`}
 function vKal(){const y=calM.getFullYear(),m=calM.getMonth(),s=monday(new Date(y,m,1));let c="";
  for(let i=0;i<42;i++){const d=addD(s,i),k=iso(d),ev=S.termine.filter(t=>t.d<=k&&k<=(t.bis||t.d));c+=`<button class="day ${d.getMonth()!==m?"o":""} ${k===TODAY()?"t":""} ${k===selDay?"sel":""} ${ev.length?"has":""} ${isFrei(k)?"f":""}" data-a="day" data-d="${k}" aria-label="${esc(fmt(d))}">${d.getDate()}${holi(k)?`<em>${esc(holi(k))}</em>`:""}${ev.map(e=>`<em>${esc(e.t)}</em>`).join("")}</button>`}
@@ -580,6 +586,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-a]")
  else if(a==="kopadd"||a==="kophalb"||a==="kopdel"){const{L}=findL(id);if(L){const R=kopRows(L,selG),j=+b.dataset.j;if(a==="kopadd")R.push({n:kopSize(selG),t:"Arbeitsblatt"});else if(a==="kophalb"&&R[j]&&+R[j].n)R[j].n=Math.ceil(+R[j].n/2);else if(a==="kopdel")R.splice(j,1);kopSet(L,R);render();if(a==="kopadd"){const q=document.querySelectorAll(`[data-a=kopt][data-id="${L.id}"]`);const el=q[q.length-1];if(el){el.focus();el.select()}}}}
  else if(a==="auss"){const v=b.dataset.k,[dk,si]=v.split("|"),A=S.settings.ausS=(S.settings.ausS||[]).filter(x=>x.split("|")[0]>=iso(addD(new Date(),-60))),sl=slotsFor(parse(dk)),g0=gidOf((sl.find(x=>x.i===+si)||{}).l||{}),run=[+si];if(g0){for(let j=+si-1;sl.some(x=>x.i===j&&gidOf(x.l)===g0);j--)run.push(j);for(let j=+si+1;sl.some(x=>x.i===j&&gidOf(x.l)===g0);j++)run.push(j)}const on=A.includes(v);run.forEach(j=>{const w=dk+"|"+j,i=A.indexOf(w);if(on&&i>=0)A.splice(i,1);if(!on&&i<0)A.push(w)});save("settings");render()}
  else if(a==="xdel"){const d=b.dataset.d;S.extra[d]=(S.extra[d]||[]).filter(x=>x.id!==id);if(!S.extra[d].length)delete S.extra[d];save("extra");render()}
+ else if(a==="saveall"){await flushAll(true)}
  else if(a==="lmenu"){const v=b.dataset.k;popHint="";selSlot=selSlot===v?null:v;if(selSlot){const sl=slotsFor(parse(v.split("|")[0])).find(x=>x.i===+v.split("|")[1]);const gg=sl&&gidOf(sl.l);if(gg)selG=gg}render()}
  else if(a==="zw"){zW=+b.dataset.n;render()}
  else if(a==="zok"){if(zProp)zProp.ch.forEach(c=>{const x=S.zeit.auf.find(y=>y.id===c.id);if(x)x.day=c.to});zProp=null;save("zeit");render()}
