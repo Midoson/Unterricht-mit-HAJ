@@ -141,6 +141,7 @@ td input.g{min-height:36px;width:4.2em;text-align:center;padding:4px}
 .zfree{border:1.5px dashed var(--line);border-radius:9px;color:var(--mut);font-size:13px;text-align:center;padding:6px}
 .zfree.ov{border-color:#c0392b;color:light-dark(#8b1d1d,#f4bcbc);background:color-mix(in srgb,#c0392b 10%,var(--paper))}
 .zmv{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:6px 0 2px}.zmv .b small,.zpull small{color:var(--mut);font-weight:600}.zmv .zlate{opacity:.6}.zun{margin-bottom:10px}.zun .zb{margin-bottom:2px}.rk.big{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#c0392b;color:#fff;font-size:14px;margin-right:4px;vertical-align:2px}.zmore summary{cursor:pointer;color:var(--mut);font-size:13px;font-weight:700}.zpull{display:flex;justify-content:space-between;width:100%;margin:0 0 5px;text-align:left}
+.zgone summary{cursor:pointer;color:var(--mut);font-size:13px;font-weight:700}.zgone .zb{margin-top:5px}
 .zwarn{border:1.5px solid color-mix(in srgb,#c0392b 55%,var(--paper));background:color-mix(in srgb,#c0392b 8%,var(--paper))}
 .zed{display:grid;gap:6px;padding:8px;border:1.5px solid var(--ink);border-radius:10px;margin:-2px 0 8px;background:var(--paper)}
 .vs td,.vs th{text-align:center;font-size:13px;padding:4px}.vs td button{all:unset;cursor:pointer;display:block;border-radius:6px;padding:2px 4px}
@@ -503,7 +504,7 @@ const zWs=k=>{const d=parse(k),w=d.getDay();return iso(w===6?d:w===0?addD(d,-1):
 const zWo=a=>a.wo||((/^Verwaltung KW (\d{4}-\d\d-\d\d)$/.exec(a.sub||"")||[])[1])||"";
 const zwin=k=>{const d=parse(k),w=d.getDay();if(w===0)return 0;if(S.zeit.tage[k]!=null)return+S.zeit.tage[k];return+((isB(d)?S.zeit.fB:S.zeit.fA)[TAG6[w-1]]||0)};
 const zOf=k=>S.zeit.auf.filter(a=>a.day===k&&!a.skip);
-const zSum=k=>zOf(k).reduce((n,a)=>n+(a.ns?0:+a.m||0),0),zDone=k=>zOf(k).reduce((n,a)=>n+(a.ns||!a.done?0:+a.m||0),0);
+const zGone=a=>a.done&&a.day>TODAY(),zSum=k=>zOf(k).reduce((n,a)=>n+(a.ns||zGone(a)?0:+a.m||0),0),zDone=k=>zOf(k).reduce((n,a)=>n+(a.ns||!a.done||zGone(a)?0:+a.m||0),0);
 const zRisk=a=>a.c==="v"&&a.frist&&a.day===a.frist&&!a.done,zLate=a=>a.frist&&a.day&&a.day>a.frist&&!a.done;
 const sek2=k=>!/^(5|6|7|8|9|10)\D*/.test(String(k).trim())||/^1[1-3]|GK|LK|MSS/i.test(k);
 const prepOk=L=>!!L&&!L.done&&!isEnt(L)&&!!(L.ready||String(L.note||"").trim());
@@ -532,7 +533,7 @@ function zPlan(){const T=TODAY(),days=zDays(),used={};days.forEach(k=>used[k]=0)
 function vZeit(){const w0=wk,zc=d=>{const k=iso(d),win=zwin(k),sum=zSum(k),dn=zDone(k),fr=win-sum,sc=Math.max(win,sum,1);
   return`<section class="card wkday zday ${k===TODAY()?"wkt":""}"><div><h2>${["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"][d.getDay()]} <small>${d.getDate()}.${d.getMonth()+1}.${k===TODAY()?" · heute":""}</small></h2><small class="zwl"><input class="zwin" type="number" min="0" step="5" data-a="zwin" data-d="${k}" value="${win}" aria-label="Fenster ${k} in Minuten"> Min</small>
   <div class="zbar"><i style="width:${Math.min(dn,win)/sc*100}%"></i><u style="width:${Math.max(0,Math.min(sum,win)-Math.min(dn,win))/sc*100}%"></u>${sum>win?`<b style="width:${(sum-win)/sc*100}%"></b>`:""}</div>
-  </div><div class="wkg zg">${zOf(k).map(a=>`<div class="${selZ===a.id?"zfull":""}">${zBlock(a)}</div>`).join("")}${fr>0?`<div class="zfree">noch frei: ${fr} Min</div>`:fr<0?`<div class="zfree ov">über dem Fenster: ${-fr} Min</div>`:""}<div class="zfull">${zMore(k)}</div></div></section>`};
+  </div><div class="wkg zg">${zOf(k).filter(a=>!zGone(a)).map(a=>`<div class="${selZ===a.id?"zfull":""}">${zBlock(a)}</div>`).join("")}${(()=>{const G=zOf(k).filter(zGone);return G.length?`<details class="zfull zgone" ${G.some(a=>a.id===selZ)?"open":""}><summary>✓ ${G.length} schon erledigt oder vorbereitet – zählt hier nicht mehr</summary>${G.map(a=>`<div class="${selZ===a.id?"zfull":""}">${zBlock(a)}</div>`).join("")}</details>`:""})()}${fr>0?`<div class="zfree">noch frei: ${fr} Min</div>`:fr<0?`<div class="zfree ov">über dem Fenster: ${-fr} Min</div>`:""}<div class="zfull">${zMore(k)}</div></div></section>`};
  const wkD=o=>[-2,0,1,2,3,4].map(n=>addD(w0,o+n)),wkS=o=>{const D=wkD(o);return D.reduce((n,d)=>n+zwin(iso(d))-zSum(iso(d)),0)};
  const cols=[[0,"Woche 1"],[7,"Woche 2 – Probeverteilung"]].filter((x,i)=>zW===0||zW===i+1).map(([o,n])=>{const D=wkD(o),fr=wkS(o);return`<h2 style="margin:16px 0 6px">${n}: ${fmt(D[0],{weekday:"short",day:"numeric",month:"numeric"})} – ${fmt(D[5],{weekday:"short",day:"numeric",month:"numeric"})}${abL(addD(w0,o))} <small style="color:var(--mut)">${fr>=0?"noch frei: "+fr+" Min":"über den Fenstern: "+(-fr)+" Min"}</small></h2><div class="wkrows" style="margin-top:6px">${D.map(zc).join("")}</div>`}).join("");
  const tog=`<div class="row" role="group" aria-label="Wochen anzeigen" style="margin:8px 0">${["Beide Wochen","Woche 1","Woche 2"].map((l,i)=>`<button class="b s ${zW===i?"p":""}" data-a="zw" data-n="${i}" aria-pressed="${zW===i}">${l}</button>`).join("")}</div>`;
