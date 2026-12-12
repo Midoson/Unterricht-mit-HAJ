@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emilia Galotti: Das Urteil</title>
+<meta name="claude:search" content="Lernspiel für zwei Personen an einem Gerät, etwa zehn Minuten lang. Man verteilt 100 Verantwortungspunkte auf sechs Angeklagte aus Lessings Drama Emilia Galotti, liest Akten, begründet die Verteilung, reagiert auf Einwände, verteidigt eine Figur und fällt ein Urteil. Aufbau wie ein Gericht mit Akten, Reglern und einem Ergebnisblatt. Auch: Gerichtsspiel, Urteilsspiel, Deutsch Oberstufe.">
+<style>
+/* Plan: ruhiges Aktenpapier in kühlem Grau-Blau, Tinte fast schwarzblau, ein roter Stempel als einziger Akzent.
+   Layout: eine Spalte, Karten wie Aktenblätter, Regler als Hauptwerkzeug. */
+:root{
+  --bg:#e8ecf1;
+  --paper:#fbfcfd;
+  --ink:#1b2333;
+  --muted:#55607a;
+  --line:#c9d1dd;
+  --stamp:#a3262f;
+  --p1:#2f5f8f;
+  --p2:#b4691f;
+  --ok:#2e6a57;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.5}
+body{min-height:100%}
+button,textarea,input{font:inherit;color:inherit}
+header.top{position:sticky;top:0;z-index:5;background:var(--ink);color:#eef1f6;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 16px}
+header.top .brand{font-family:var(--serif);font-weight:700;letter-spacing:.02em}
+header.top .meta{display:flex;gap:16px;align-items:center;font-size:.9rem;font-variant-numeric:tabular-nums}
+header.top .late{color:#ffb3b8;font-weight:700}
+main{max-width:900px;margin:0 auto;padding:20px 16px 56px;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--serif);line-height:1.2;margin:0;text-wrap:balance}
+h1{font-size:2rem}
+h2{font-size:1.5rem}
+h3{font-size:1.1rem}
+.eyebrow{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:18px 20px;box-shadow:0 1px 0 rgba(27,35,51,.06)}
+.sheet.tab{border-left:6px solid var(--ink)}
+.stack{display:flex;flex-direction:column;gap:12px}
+.lead{max-width:65ch}
+p{margin:0}
+ol.steps{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
+.notice{border:1px dashed var(--stamp);background:#fbf1f1;color:#5b1519;padding:10px 14px;border-radius:6px;font-size:.92rem}
+.btn{appearance:none;border:0;border-radius:6px;background:var(--ink);color:#fff;padding:12px 22px;font-weight:700;cursor:pointer;min-height:48px}
+.btn:hover{background:#2b3750}
+.btn:disabled{background:#aab3c4;cursor:not-allowed}
+.btn.stamp{background:var(--stamp)}
+.btn.stamp:disabled{background:#d2a5a8}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+.actions{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.hint{color:var(--muted);font-size:.92rem}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;color:#fff;font-weight:700;font-size:.85rem}
+.badge.b1{background:var(--p1)}.badge.b2{background:var(--p2)}.badge.b3{background:var(--ink)}
+
+/* Regler */
+.meter{position:sticky;top:50px;z-index:4;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+.mbar{display:flex;height:16px;border-radius:4px;overflow:hidden;background:repeating-linear-gradient(45deg,#e3e8ef,#e3e8ef 6px,#d6dde8 6px,#d6dde8 12px)}
+.mbar i{display:block;height:100%}
+.mt{font-size:.95rem}
+.mt b{font-size:1.2rem;font-variant-numeric:tabular-nums}
+.rows{display:flex;flex-direction:column;gap:6px}
+.row{display:grid;grid-template-columns:40px minmax(130px,200px) 1fr 44px;gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid #e3e8ef}
+.row:last-child{border-bottom:0}
+.dot{width:36px;height:36px;border-radius:50%;color:#fff;display:grid;place-items:center;font-family:var(--serif);font-weight:700}
+.who{display:flex;flex-direction:column;min-width:0}
+.who small{color:var(--muted);font-size:.8rem;line-height:1.25}
+.row input[type=range]{width:100%;height:44px;margin:0}
+.row output{font-weight:700;font-variant-numeric:tabular-nums;text-align:right;font-size:1.1rem}
+
+/* Karten */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+label.card,div.card{display:flex;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:12px 14px;cursor:pointer;align-items:flex-start}
+div.card{cursor:default}
+label.card:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);background:#f1f4f9}
+label.card input{margin-top:5px;width:20px;height:20px;flex:none}
+.card .dot{width:28px;height:28px;font-size:.85rem;flex:none}
+.card .ct{display:flex;flex-direction:column;gap:2px}
+.card .ct b{font-size:.92rem}
+textarea{width:100%;min-height:84px;border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:#fff;resize:vertical}
+textarea:disabled{background:#eef1f5;color:var(--muted)}
+.count{font-size:.82rem;color:var(--muted);text-align:right}
+.einw{border-left:6px solid var(--stamp);background:#fff;padding:12px 16px;border-radius:6px;border:1px solid var(--line);border-left-width:6px}
+.einw .eyebrow{color:var(--stamp)}
+
+/* Vergleich */
+.cmp{display:grid;grid-template-columns:minmax(110px,170px) 1fr 40px 1fr;gap:6px 10px;align-items:center}
+.cmp .l{font-weight:600;font-size:.95rem}
+.cmp .bar{height:22px;background:#e3e8ef;border-radius:3px;position:relative;overflow:hidden}
+.cmp .bar i{position:absolute;top:0;bottom:0}
+.cmp .bar.a i{right:0;background:var(--p1)}
+.cmp .bar.b i{left:0;background:var(--p2)}
+.cmp .bar span{position:absolute;top:0;font-size:.8rem;font-weight:700;line-height:22px;padding:0 6px;color:var(--ink);font-variant-numeric:tabular-nums}
+.cmp .bar.a span{left:0}.cmp .bar.b span{right:0}
+.cmp .d{text-align:center;font-size:.8rem;color:var(--muted)}
+.cmp .hot{background:#fff3cf;border-radius:4px}
+.check{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.check input{width:22px;height:22px;margin-top:3px;flex:none}
+
+/* Sichtschutz */
+.cover{min-height:60vh;display:flex;flex-direction:column;gap:16px;justify-content:center;align-items:flex-start}
+.cover h2{font-size:2rem}
+
+/* Ergebnis */
+table.res{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.95rem}
+table.res th,table.res td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right}
+table.res th:first-child,table.res td:first-child{text-align:left}
+table.res th{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.scroll{overflow-x:auto}
+.verdict{border:3px solid var(--stamp);color:#2a0f12;padding:14px 18px;border-radius:6px;background:#fff;position:relative}
+.verdict .eyebrow{color:var(--stamp)}
+.qa{display:flex;flex-direction:column;gap:2px;margin-bottom:10px}
+.qa .q{font-size:.85rem;color:var(--muted);font-weight:700}
+.qa .a{white-space:pre-wrap}
+
+@media (max-width:620px){
+  .row{grid-template-columns:36px 1fr 40px}
+  .row input[type=range]{grid-column:1/-1}
+  .cmp{grid-template-columns:100px 1fr 34px 1fr}
+}
+@media print{
+  header.top,.noprint,.btn,.actions{display:none!important}
+  body,html{background:#fff}
+  .sheet{box-shadow:none;break-inside:avoid}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="brand">Emilia Galotti: Das Urteil</span>
+  <span class="meta"><span id="step"></span><span id="timer" aria-live="off"></span></span>
+</header>
+<main id="app"></main>
+
+<script>
+"use strict";
+/* ==========================================================================
+   INHALTE: Alle Texte in diesem Block sind VORSCHLÄGE (Entwurf) und müssen
+   fachlich geprüft werden, bevor sie vor Lernende kommen. Es sind keine Zitate.
+   ========================================================================== */
+const FIG = [
+  {id:"prinz",     n:"Der Prinz",        k:"P", c:"#9c2f3f", r:"Fürst von Guastalla, begehrt Emilia"},
+  {id:"marinelli", n:"Marinelli",        k:"M", c:"#5b4b8a", r:"Kammerherr des Prinzen"},
+  {id:"odoardo",   n:"Odoardo",          k:"O", c:"#2e6a57", r:"Emilias Vater"},
+  {id:"claudia",   n:"Claudia",          k:"C", c:"#a8702a", r:"Emilias Mutter"},
+  {id:"emilia",    n:"Emilia",           k:"E", c:"#2a6f9e", r:"Braut Appianis, Odoardos Tochter"},
+  {id:"verh",      n:"Die Verhältnisse", k:"V", c:"#5f6670", r:"Hof- und Ständeordnung"}
+];
+const FBY = Object.fromEntries(FIG.map(f=>[f.id,f]));
+
+const AKTEN = [
+  { titel:"Der Überfall und Appianis Tod",
+    intro:"Auf dem Weg zur Hochzeit wird die Kutsche überfallen. Graf Appiani stirbt. Hier sind vier Handlungen, die dazu geführt haben.",
+    karten:[
+      {id:"a1m", fig:"marinelli", t:"Marinelli plant den Überfall, bei dem Appiani getötet wird. So soll der Weg für den Prinzen frei werden."},
+      {id:"a1p", fig:"prinz",     t:"Der Prinz begehrt Emilia und lässt Marinelli freie Hand, einen Weg zu finden, die Hochzeit zu verhindern."},
+      {id:"a1c", fig:"claudia",   t:"Claudia nimmt das Interesse des Prinzen an Emilia nicht als ernste Gefahr und rät, es sich mit dem Hof nicht zu verderben."},
+      {id:"a1v", fig:"verh",      t:"Der Prinz ist niemandem Rechenschaft schuldig. Keine Instanz kann ihn für sein Handeln belangen."}
+    ]},
+  { titel:"Dosalo und Emilias Tod",
+    intro:"Nach dem Überfall wird Emilia in das Lustschloss des Prinzen gebracht. Hier sind vier Handlungen, die zu ihrem Tod geführt haben.",
+    karten:[
+      {id:"a2p", fig:"prinz",     t:"Der Prinz lässt Emilia im Lustschloss festhalten und spricht sie an. Er will, dass sie bleibt."},
+      {id:"a2m", fig:"marinelli", t:"Marinelli sorgt dafür, dass Emilia von ihrer Familie getrennt und in fremde Obhut gegeben werden soll."},
+      {id:"a2o", fig:"odoardo",   t:"Odoardo kommt bewaffnet nach Dosalo. Als er mit Emilia allein ist, ersticht er sie."},
+      {id:"a2e", fig:"emilia",    t:"Emilia fordert ihren Vater auf, sie zu töten. Sie fürchtet, selbst nicht standhaft zu bleiben."}
+    ]}
+];
+
+const ARGS = {
+  prinz:["Ich habe keinen Mord befohlen. Ich wollte nur, dass die Hochzeit nicht stattfindet.","Ich habe darauf vertraut, dass Marinelli die Sache in meinem Sinne regelt.","Mein Interesse an Emilia war Zuneigung, kein Verbrechen."],
+  marinelli:["Ich habe im Auftrag des Prinzen gehandelt und seine Wünsche erfüllt.","Ich habe getan, was am Hof von einem Kammerherrn erwartet wird.","Ich habe Emilia nicht gezwungen, sich töten zu lassen."],
+  odoardo:["Emilia hat mich selbst darum gebeten.","Ich sah keinen Ausweg und keine Instanz, die mir gegen den Prinzen hätte helfen können.","Ich wollte meine Tochter vor dem Zugriff des Prinzen schützen."],
+  claudia:["Ich habe versucht, meine Tochter zu schützen.","Ich konnte nicht wissen, was Marinelli plante.","Ich habe die Tat nicht begangen."],
+  emilia:["Ich hatte keine rechtliche Möglichkeit, mich gegen den Prinzen zu wehren.","Meine Entscheidung war ein Akt der Selbstbestimmung.","Ich konnte meiner eigenen Standhaftigkeit nicht trauen."],
+  verh:["Die Macht des Fürsten war durch nichts begrenzt.","Die Ständeordnung ließ der Familie keinen Weg, sich zu wehren.","Tugend und Ehre waren gesellschaftliche Zwänge, die Emilia den Ausweg versperrten."]
+};
+
+const EW = {
+  prinz:"Der Prinz hat nicht selbst zugestochen und den Überfall nicht selbst ausgeführt. Warum soll sein Anteil größer sein als der derer, die gehandelt haben?",
+  marinelli:"Marinelli diente dem Prinzen. Ohne dessen Wunsch und die Macht, die ihn deckt, hätte es den Plan nicht gegeben. Trägt er wirklich mehr als sein Auftraggeber?",
+  odoardo:"Odoardo hat zugestochen, aber auf Emilias Bitte hin und in einer Lage, in der er keinen Ausweg sah. Wer hat diese Lage herbeigeführt? Ist er wirklich der Hauptverantwortliche?",
+  claudia:"Claudia hat weder den Überfall geplant noch zugestochen. Was genau hätte sie anders machen können, und konnte sie es wissen?",
+  emilia:"Emilia stand unter Druck und hatte keinen rechtlichen Schutz. Kann man jemandem Verantwortung zuschreiben, dessen Spielraum andere eingeengt haben?",
+  verh:"Verhältnisse handeln nicht, Personen schon. Wer entscheidet in der Handlung konkret? Lässt sich Verantwortung auf „die Verhältnisse“ schieben, ohne dass Einzelne entlastet werden?"
+};
+const EW_BREIT = "Ihr verteilt breit. Wenn alle ein bisschen schuld sind, ist dann niemand richtig verantwortlich? Wer hat die Tat unmittelbar möglich gemacht, und wer hätte sie am leichtesten verhindern können?";
+const EW_HOF = "Prinz und Marinelli tragen bei euch zusammen nur wenig. Ohne den Überfall wäre Appiani nicht tot und Emilia nicht in Dosalo. Wie passt das zu eurer Verteilung?";
+const EW_ODO = "Odoardo hat Emilia getötet, trägt bei euch aber fast nichts. Wie erklärt ihr, dass die Tat selbst kaum zählt?";
+
+/* ==========================================================================
+   LOGIK
+   ========================================================================== */
+const STEPS = {start:0,v1:1,hand:1,v2:1,compare:2,akte0:3,akte1:4,defense:5,urteil:6,result:7};
+const zero = () => Object.fromEntries(FIG.map(f=>[f.id,0]));
+const sum = d => FIG.reduce((s,f)=>s+d[f.id],0);
+const copy = d => Object.assign({},d);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = s => document.querySelector(s);
+
+function freshState(){
+  return {screen:"start", t0:null, v1:null, v2:null, work:zero(), compareOk:false,
+    start:null,
+    akte:[0,1].map(()=>({stage:0,pick:"",why:"",sub:null,einw:[],antwort:"",after:null})),
+    def:null, urteil:"", fin:null};
+}
+let S = freshState();
+let gate = () => "";
+
+const MIN = {why:25, antwort:20, def:20, urteil:60};
+
+function topFig(d){ let b=FIG[0].id; FIG.forEach(f=>{ if(d[f.id]>d[b]) b=f.id; }); return b; }
+function topExcluding(d,ex){ let b=null; FIG.forEach(f=>{ if(f.id!==ex && (b===null||d[f.id]>d[b])) b=f.id; }); return b; }
+
+function average(a,b){
+  const raw = FIG.map(f=>({id:f.id, u:(a[f.id]+b[f.id])/2/5}));
+  const out = {}; let used=0;
+  raw.forEach(r=>{ out[r.id]=Math.floor(r.u); used+=out[r.id]; });
+  const order = raw.slice().sort((x,y)=>(y.u-Math.floor(y.u))-(x.u-Math.floor(x.u)));
+  for(let i=0; used<20; i=(i+1)%order.length){ out[order[i].id]++; used++; }
+  FIG.forEach(f=>out[f.id]*=5);
+  return out;
+}
+
+function einwaende(d, idx){
+  const list = [];
+  const t = topFig(d);
+  if(d[t]>=40) list.push({fig:t, text:EW[t]}); else list.push({fig:null, text:EW_BREIT});
+  if(idx===0){
+    if(d.prinz + d.marinelli <= 20) list.push({fig:null, text:EW_HOF});
+  } else {
+    if(d.odoardo<=5) list.push({fig:"odoardo", text:EW_ODO});
+    else if(d.emilia>=25 && t!=="emilia") list.push({fig:"emilia", text:EW.emilia});
+    else if(d.verh>=25 && t!=="verh") list.push({fig:"verh", text:EW.verh});
+  }
+  return list;
+}
+
+function chooseDefense(){
+  const a = topFig(S.v1);
+  let b = topFig(S.v2);
+  if(b===a) b = topExcluding(S.v2, a);
+  const mk = fig => ({fig, args:[], text:"", asked:false});
+  return {a:mk(a), b:mk(b)};
+}
+
+/* ==========================================================================
+   DARSTELLUNG
+   ========================================================================== */
+function dotHtml(f){ return `<span class="dot" style="background:${f.c}" aria-hidden="true">${f.k}</span>`; }
+
+function slidersHtml(){
+  const rows = FIG.map(f=>`
+    <div class="row" data-id="${f.id}">
+      ${dotHtml(f)}
+      <div class="who"><b>${f.n}</b><small>${f.r}</small></div>
+      <input class="sl" type="range" min="0" max="100" step="5" value="${S.work[f.id]}" style="accent-color:${f.c}" id="sl-${f.id}" aria-label="Punkte für ${f.n}">
+      <output id="out-${f.id}">${S.work[f.id]}</output>
+    </div>`).join("");
+  return `<div class="meter" role="group" aria-label="Punkteverteilung">
+      <div class="mbar" id="mbar"></div>
+      <div class="mt"><b id="rem">100</b> von 100 Punkten sind noch frei</div>
+    </div>
+    <div class="sheet"><div class="rows">${rows}</div></div>`;
+}
+function updateMeter(){
+  const bar = $("#mbar"); if(!bar) return;
+  bar.innerHTML = FIG.map(f=>`<i style="width:${S.work[f.id]}%;background:${f.c}" title="${f.n}: ${S.work[f.id]}"></i>`).join("");
+  $("#rem").textContent = 100 - sum(S.work);
+}
+
+function field(id, label, value, min, disabled){
+  return `<div class="stack"><label for="${id}"><b>${label}</b></label>
+    <textarea id="${id}" ${disabled?"disabled":""}>${esc(value)}</textarea>
+    <div class="count" id="${id}-c">${value.trim().length} von mindestens ${min} Zeichen</div></div>`;
+}
+
+const SCREENS = {
+  start(){
+    return `
+    <div class="stack">
+      <span class="eyebrow">Anklage</span>
+      <h1>Wer trägt die Verantwortung für Emilias Tod?</h1>
+      <p class="lead">Ihr seid zu zweit das Richterpaar. Emilia Galotti ist tot. Ihr habt 100 Verantwortungspunkte und sechs Angeklagte. Am Ende verkündet ihr ein begründetes Urteil. Es gibt kein richtiges Ergebnis. Zählen wird, wie gut ihr es begründet.</p>
+    </div>
+    <div class="sheet stack">
+      <h3>So läuft die Verhandlung (etwa 10 Minuten)</h3>
+      <ol class="steps">
+        <li>Jede Person verteilt die Punkte allein und verdeckt.</li>
+        <li>Ihr vergleicht, streitet über die größte Abweichung und einigt euch.</li>
+        <li>Zwei Akten: Ihr lest, verschiebt Punkte, begründet und antwortet auf Einwände.</li>
+        <li>Jede Person verteidigt die Figur, die sie am stärksten belastet hat.</li>
+        <li>Ihr verkündet das Urteil.</li>
+      </ol>
+      <p class="hint">Ein Gerät für zwei: Ihr gebt es zwischendurch weiter. Es wird nichts gespeichert. Alles bleibt auf diesem Gerät.</p>
+    </div>
+    <div class="notice noprint"><b>Hinweis für die Lehrkraft (Entwurf):</b> Die Inhalte der Akten, Einwände und Argumente sind Vorschläge und enthalten keine Zitate. Bitte prüfe sie fachlich, bevor Lernende damit arbeiten.</div>
+    <div class="actions"><button class="btn" id="next">Verhandlung eröffnen</button></div>`;
+  },
+
+  v1(){ return voteScreen(1); },
+  v2(){ return voteScreen(2); },
+
+  hand(){
+    const nextP = S.v2 ? 3 : 2;
+    return `<div class="cover">
+      <span class="badge b${S.v2?3:1}">Votum gespeichert</span>
+      <h2>${S.v2 ? "Beide Voten liegen vor." : "Gib das Gerät jetzt an Person 2."}</h2>
+      <p class="lead">${S.v2 ? "Gleich seht ihr beide Voten nebeneinander." : "Person 1 schaut weg, bis Person 2 fertig ist."}</p>
+      <div class="actions"><button class="btn" id="next">${S.v2 ? "Voten vergleichen" : "Ich bin Person 2"}</button></div>
+    </div>`;
+  },
+
+  compare(){
+    let maxF = FIG[0].id, maxD = -1;
+    FIG.forEach(f=>{ const d=Math.abs(S.v1[f.id]-S.v2[f.id]); if(d>maxD){maxD=d;maxF=f.id;} });
+    const mf = FBY[maxF];
+    const rows = FIG.map(f=>{
+      const a=S.v1[f.id], b=S.v2[f.id], hot = f.id===maxF && maxD>0;
+      return `<div class="l ${hot?"hot":""}">${f.n}</div>
+        <div class="bar a ${hot?"hot":""}"><i style="width:${a}%"></i><span>${a}</span></div>
+        <div class="d">${Math.abs(a-b)?"±"+Math.abs(a-b):"="}</div>
+        <div class="bar b ${hot?"hot":""}"><i style="width:${b}%"></i><span>${b}</span></div>`;
+    }).join("");
+    const msg = maxD>=10
+      ? `Die größte Abweichung liegt bei <b>${mf.n}</b>: Person 1 gibt ${S.v1[maxF]} Punkte, Person 2 gibt ${S.v2[maxF]}. Jede Person nennt ein Argument aus der Handlung für ihre Zahl. Dann einigt ihr euch.`
+      : `Eure Voten liegen nah beieinander. Nennt trotzdem je ein Argument für die Figur, die ihr am stärksten belastet habt, und prüft, ob das andere Argument euch überzeugt.`;
+    return `
+    <div class="stack"><span class="eyebrow">Schritt 2 · Vergleich und Einigung</span><h2>Wo seid ihr euch uneinig?</h2></div>
+    <div class="sheet stack">
+      <div class="actions"><span class="badge b1">Person 1</span><span class="badge b2">Person 2</span></div>
+      <div class="cmp">${rows}</div>
+    </div>
+    <div class="sheet tab stack"><p>${msg}</p></div>
+    <h3>Eure gemeinsame Startverteilung</h3>
+    ${slidersHtml()}
+    <label class="check"><input type="checkbox" id="cmpok" ${S.compareOk?"checked":""}><span>Wir haben die Abweichung besprochen und uns geeinigt.</span></label>
+    <div class="actions"><button class="btn" id="next">Zur ersten Akte</button><span class="hint" id="hint"></span></div>`;
+  },
+
+  akte0(){ return akteScreen(0); },
+  akte1(){ return akteScreen(1); },
+
+  defense(){
+    const blocks = [["a",1],["b",2]].map(([k,p])=>{
+      const d = S.def[k], f = FBY[d.fig];
+      const partner = p===1?2:1;
+      const vorwurf = AKTEN.flatMap(a=>a.karten).filter(c=>c.fig===d.fig).map(c=>`<li>${esc(c.t)}</li>`).join("");
+      const args = ARGS[d.fig].map((a,i)=>`
+        <label class="check"><input type="checkbox" data-arg="${k}" value="${i}" ${d.args.includes(i)?"checked":""}><span>${esc(a)}</span></label>`).join("");
+      return `<div class="sheet tab stack" style="border-left-color:${f.c}">
+        <div class="actions"><span class="badge b${p}">Person ${p}</span><h3>verteidigt: ${f.n}</h3></div>
+        <div><span class="eyebrow">Das wird der Figur vorgeworfen</span><ul style="margin:6px 0 0;padding-left:1.2em">${vorwurf}</ul></div>
+        <div class="stack"><b>Wähle ein bis zwei Argumente, die ${f.n} vorbringen würde:</b>${args}</div>
+        ${field("def-"+k, `Ein eigener Satz, gesprochen als ${f.n}:`, d.text, MIN.def, false)}
+        <label class="check"><input type="checkbox" data-asked="${k}" ${d.asked?"checked":""}><span>Person ${partner} hat eine kritische Rückfrage gestellt (zum Beispiel: Wie erklärst du diese Handlung?). Person ${p} hat geantwortet.</span></label>
+      </div>`;
+    }).join("");
+    return `
+    <div class="stack"><span class="eyebrow">Schritt 5 · Verteidigung</span><h2>Wechselt die Seite</h2>
+    <p class="lead">Jede Person verteidigt die Figur, die sie am Anfang am stärksten belastet hat. Sprecht so, wie die Figur sprechen würde, auch wenn ihr sie nicht überzeugend findet.</p></div>
+    ${blocks}
+    <div class="actions"><button class="btn" id="next">Zum Urteil</button><span class="hint" id="hint"></span></div>`;
+  },
+
+  urteil(){
+    return `
+    <div class="stack"><span class="eyebrow">Schritt 6 · Urteil</span><h2>Verkündet euer Urteil</h2>
+    <p class="lead">Nach den Akten, Einwänden und Verteidigungen: Ändert die Verteilung, wenn euch etwas überzeugt hat. Dann formuliert das Urteil.</p></div>
+    ${slidersHtml()}
+    ${field("urteil","Unser Urteil in zwei bis drei Sätzen (wer trägt wie viel, und warum?):", S.urteil, MIN.urteil, false)}
+    <div class="actions"><button class="btn stamp" id="next">Urteil verkünden</button><span class="hint" id="hint"></span></div>`;
+  },
+
+  result(){
+    const cols = [["Person 1",S.v1],["Person 2",S.v2],["Start",S.start],["Akte 1",S.akte[0].after],["Akte 2",S.akte[1].after],["Urteil",S.fin]];
+    const head = cols.map(c=>`<th>${c[0]}</th>`).join("");
+    const rows = FIG.map(f=>`<tr><td>${f.n}</td>${cols.map(c=>`<td>${c[1][f.id]}</td>`).join("")}</tr>`).join("");
+    const akt = AKTEN.map((a,i)=>{
+      const r = S.akte[i];
+      const pick = a.karten.find(c=>c.id===r.pick);
+      return `<div class="sheet stack"><h3>Akte ${i+1}: ${a.titel}</h3>
+        <div class="qa"><span class="q">Ausschlaggebende Handlung (${pick?FBY[pick.fig].n:""})</span><span class="a">${esc(pick?pick.t:"")}</span></div>
+        <div class="qa"><span class="q">Begründung</span><span class="a">${esc(r.why)}</span></div>
+        ${r.einw.map(e=>`<div class="qa"><span class="q">Einwand${e.fig?" zu "+FBY[e.fig].n:""}</span><span class="a">${esc(e.text)}</span></div>`).join("")}
+        <div class="qa"><span class="q">Antwort auf den Einwand</span><span class="a">${esc(r.antwort)}</span></div></div>`;
+    }).join("");
+    const def = [["a",1],["b",2]].map(([k,p])=>{
+      const d = S.def[k];
+      return `<div class="qa"><span class="q">Person ${p} verteidigt ${FBY[d.fig].n}</span><span class="a">${d.args.map(i=>"• "+esc(ARGS[d.fig][i])).join("\n")}\n${esc(d.text)}</span></div>`;
+    }).join("");
+    return `
+    <div class="stack"><span class="eyebrow">Ergebnisblatt</span><h2>Das Urteil des Richterpaars</h2></div>
+    <div class="verdict stack"><span class="eyebrow">Urteil</span><div class="qa"><span class="a">${esc(S.urteil)}</span></div></div>
+    <div class="sheet stack"><h3>Wie sich eure Verteilung entwickelt hat</h3>
+      <div class="scroll"><table class="res"><thead><tr><th>Figur</th>${head}</tr></thead><tbody>${rows}</tbody></table></div></div>
+    ${akt}
+    <div class="sheet stack"><h3>Verteidigung</h3>${def}</div>
+    <div class="sheet stack noprint"><h3>Nachbesprechung (mündlich, im Paar)</h3>
+      <ol class="steps"><li>Welche Figur hat sich zwischen Start und Urteil am stärksten verändert? Was hat euch überzeugt?</li>
+      <li>Welcher Einwand war am schwersten zu beantworten?</li>
+      <li>Wo wart ihr euch am Ende noch nicht einig?</li></ol></div>
+    <div class="notice noprint"><b>Entwurf:</b> Die Inhalte dieses Spiels sind Vorschläge und fachlich zu prüfen.</div>
+    <div class="actions noprint">
+      <button class="btn" id="copy">Ergebnisblatt kopieren</button>
+      <button class="btn ghost" id="again">Neues Spiel</button>
+      <span class="hint" id="hint">Zum Drucken: Strg+P (nur wenn die Datei direkt im Browser geöffnet ist).</span>
+    </div>
+    <textarea id="copybox" style="display:none" readonly></textarea>`;
+  }
+};
+
+function voteScreen(p){
+  return `
+  <div class="stack"><span class="eyebrow">Schritt 1 · Verdecktes Votum</span>
+  <div class="actions"><span class="badge b${p}">Person ${p}</span><h2>Wie verteilst du die Verantwortung?</h2></div>
+  <p class="lead">Verteile 100 Punkte auf die sechs Angeklagten. Entscheide allein. ${p===1?"Person 2 schaut kurz weg.":"Person 1 schaut weg."} Mehr Punkte für eine Figur bedeuten weniger für die anderen.</p></div>
+  ${slidersHtml()}
+  <div class="actions"><button class="btn" id="next">Votum abgeben</button><span class="hint" id="hint"></span></div>`;
+}
+
+function akteScreen(i){
+  const a = AKTEN[i], r = S.akte[i], locked = r.stage>=1;
+  const cards = a.karten.map(c=>{
+    const f = FBY[c.fig];
+    return `<label class="card"><input type="radio" name="pick" value="${c.id}" ${r.pick===c.id?"checked":""} ${locked?"disabled":""}>
+      <span class="ct"><b>${dotHtml(f)} ${f.n}</b><span>${esc(c.t)}</span></span></label>`;
+  }).join("");
+  const einw = locked ? `<div id="einw" class="stack">
+      <h3>Einwände gegen eure Verteilung</h3>
+      ${r.einw.map(e=>`<div class="einw"><span class="eyebrow">Einwand${e.fig?" zu "+FBY[e.fig].n:""}</span><p>${esc(e.text)}</p></div>`).join("")}
+      <p class="hint">Besprecht den Einwand. Ihr dürft die Punkte oben jetzt noch ändern, müsst aber nicht.</p>
+      ${field("antwort","Eure Antwort auf den Einwand (behaltet ihr die Verteilung oder ändert ihr sie, und warum?):", r.antwort, MIN.antwort, false)}
+    </div>` : "";
+  return `
+  <div class="stack"><span class="eyebrow">Schritt ${3+i} · Akte ${i+1} von 2</span><h2>${a.titel}</h2><p class="lead">${a.intro}</p></div>
+  <div class="cards" role="radiogroup" aria-label="Handlungen">${cards}</div>
+  <h3>Eure Verteilung</h3>
+  ${slidersHtml()}
+  <div class="sheet stack">
+    <b>${locked ? "Eure Begründung (abgegeben)" : "Welche Handlung gibt bei eurer Verteilung den Ausschlag? Wählt oben eine Karte und begründet."}</b>
+    ${field("why","Begründung: Wie hängt diese Handlung mit Emilias Tod zusammen? (Fang zum Beispiel an mit: „Ohne diese Handlung …“)", r.why, MIN.why, locked)}
+  </div>
+  ${einw}
+  <div class="actions"><button class="btn" id="next">${locked ? (i===0?"Weiter zu Akte 2":"Weiter zur Verteidigung") : "Verteilung einreichen"}</button><span class="hint" id="hint"></span></div>`;
+}
+
+/* ==========================================================================
+   STEUERUNG
+   ========================================================================== */
+function setGate(){
+  const g = SCREEN_GATES[S.screen]; gate = g ? g : () => "";
+}
+const SCREEN_GATES = {
+  v1:()=> sum(S.work)<100 ? `Noch ${100-sum(S.work)} Punkte verteilen.` : "",
+  v2:()=> sum(S.work)<100 ? `Noch ${100-sum(S.work)} Punkte verteilen.` : "",
+  compare:()=> sum(S.work)<100 ? `Noch ${100-sum(S.work)} Punkte verteilen.` : (!S.compareOk ? "Bestätigt, dass ihr die Abweichung besprochen habt." : ""),
+  akte0:()=>akteGate(0), akte1:()=>akteGate(1),
+  defense:()=>{
+    for(const [k,p] of [["a",1],["b",2]]){
+      const d=S.def[k];
+      if(d.args.length<1) return `Person ${p}: Wähle mindestens ein Argument.`;
+      if(d.args.length>2) return `Person ${p}: Wähle höchstens zwei Argumente.`;
+      if(d.text.trim().length<MIN.def) return `Person ${p}: Schreibe einen eigenen Satz (mindestens ${MIN.def} Zeichen).`;
+      if(!d.asked) return `Person ${p}: Bestätige die Rückfrage.`;
+    }
+    return "";
+  },
+  urteil:()=> sum(S.work)<100 ? `Noch ${100-sum(S.work)} Punkte verteilen.` : (S.urteil.trim().length<MIN.urteil ? `Formuliert das Urteil (mindestens ${MIN.urteil} Zeichen).` : "")
+};
+function akteGate(i){
+  const r=S.akte[i];
+  if(sum(S.work)<100) return `Noch ${100-sum(S.work)} Punkte verteilen.`;
+  if(r.stage===0){
+    if(!r.pick) return "Wähle die Karte, die bei eurer Verteilung den Ausschlag gibt.";
+    if(r.why.trim().length<MIN.why) return `Begründet die Wahl (mindestens ${MIN.why} Zeichen).`;
+    return "";
+  }
+  if(r.antwort.trim().length<MIN.antwort) return `Antwortet auf den Einwand (mindestens ${MIN.antwort} Zeichen).`;
+  return "";
+}
+function refreshGate(){
+  const n = $("#next"); if(!n) return;
+  const h = gate();
+  n.disabled = !!h;
+  const hint = $("#hint"); if(hint) hint.textContent = h;
+}
+
+function go(screen){
+  S.screen = screen;
+  render();
+  window.scrollTo(0,0);
+}
+
+function render(keepScroll){
+  const y = window.scrollY;
+  $("#app").innerHTML = SCREENS[S.screen]();
+  const st = STEPS[S.screen];
+  $("#step").textContent = st===0 ? "" : (st>=7 ? "Fertig" : `Schritt ${st} von 6`);
+  setGate();
+  updateMeter();
+  refreshGate();
+  if(keepScroll) window.scrollTo(0,y);
+  try{ window.claude?.hot?.snapshot?.(()=>JSON.parse(JSON.stringify(S))); }catch(e){}
+}
+
+function onNext(){
+  const s = S.screen;
+  if(s==="start"){ S.t0 = Date.now(); S.work = zero(); return go("v1"); }
+  if(s==="v1"){ S.v1 = copy(S.work); S.work = zero(); return go("hand"); }
+  if(s==="hand"){
+    if(S.v2){ S.work = average(S.v1,S.v2); return go("compare"); }
+    S.work = zero(); return go("v2");
+  }
+  if(s==="v2"){ S.v2 = copy(S.work); return go("hand"); }
+  if(s==="compare"){ S.start = copy(S.work); return go("akte0"); }
+  if(s==="akte0"||s==="akte1"){
+    const i = s==="akte0"?0:1, r = S.akte[i];
+    if(r.stage===0){
+      r.sub = copy(S.work); r.einw = einwaende(r.sub,i); r.stage = 1;
+      render(); const e=$("#einw"); if(e) e.scrollIntoView({block:"start"}); return;
+    }
+    r.after = copy(S.work);
+    if(i===1) S.def = chooseDefense();
+    return go(i===0?"akte1":"defense");
+  }
+  if(s==="defense"){ return go("urteil"); }
+  if(s==="urteil"){ S.fin = copy(S.work); return go("result"); }
+}
+
+function resultText(){
+  const L = [];
+  L.push("ERGEBNISBLATT: Emilia Galotti, Das Urteil");
+  L.push("(Entwurf: Inhalte sind Vorschläge und fachlich zu prüfen.)","");
+  L.push("URTEIL:", S.urteil, "");
+  L.push("VERTEILUNG (Person 1 | Person 2 | Start | Akte 1 | Akte 2 | Urteil):");
+  FIG.forEach(f=>L.push(`${f.n}: ${[S.v1,S.v2,S.start,S.akte[0].after,S.akte[1].after,S.fin].map(d=>d[f.id]).join(" | ")}`));
+  AKTEN.forEach((a,i)=>{
+    const r=S.akte[i], pick=a.karten.find(c=>c.id===r.pick);
+    L.push("",`AKTE ${i+1}: ${a.titel}`,`Ausschlaggebende Handlung (${pick?FBY[pick.fig].n:""}): ${pick?pick.t:""}`,`Begründung: ${r.why}`);
+    r.einw.forEach(e=>L.push(`Einwand${e.fig?" zu "+FBY[e.fig].n:""}: ${e.text}`));
+    L.push(`Antwort auf den Einwand: ${r.antwort}`);
+  });
+  [["a",1],["b",2]].forEach(([k,p])=>{
+    const d=S.def[k];
+    L.push("",`VERTEIDIGUNG Person ${p}: ${FBY[d.fig].n}`);
+    d.args.forEach(i=>L.push("- "+ARGS[d.fig][i]));
+    L.push(d.text);
+  });
+  return L.join("\n");
+}
+
+document.addEventListener("click", e=>{
+  const t = e.target.closest("button"); if(!t) return;
+  if(t.id==="next" && !t.disabled) onNext();
+  if(t.id==="again"){ S = freshState(); go("start"); }
+  if(t.id==="copy"){
+    const txt = resultText(), hint = $("#hint");
+    const fallback = ()=>{ const b=$("#copybox"); b.style.display="block"; b.value=txt; b.rows=10; b.select(); hint.textContent="Der Text ist markiert. Kopiere ihn mit Strg+C."; };
+    try{ navigator.clipboard.writeText(txt).then(()=>{hint.textContent="Kopiert.";}, fallback); }catch(err){ fallback(); }
+  }
+});
+
+document.addEventListener("input", e=>{
+  const t = e.target;
+  if(t.classList.contains("sl")){
+    const id = t.closest(".row").dataset.id;
+    const others = sum(S.work) - S.work[id];
+    let v = Math.min(+t.value, 100-others);
+    t.value = v; S.work[id] = v;
+    $("#out-"+id).textContent = v;
+    updateMeter(); refreshGate(); return;
+  }
+  if(t.tagName==="TEXTAREA"){
+    const val = t.value, c = $("#"+t.id+"-c");
+    if(t.id==="why") S.akte[S.screen==="akte0"?0:1].why = val;
+    else if(t.id==="antwort") S.akte[S.screen==="akte0"?0:1].antwort = val;
+    else if(t.id==="urteil") S.urteil = val;
+    else if(t.id==="def-a") S.def.a.text = val;
+    else if(t.id==="def-b") S.def.b.text = val;
+    if(c){ const m = t.id==="why"?MIN.why:t.id==="antwort"?MIN.antwort:t.id==="urteil"?MIN.urteil:MIN.def; c.textContent = `${val.trim().length} von mindestens ${m} Zeichen`; }
+    refreshGate();
+  }
+});
+document.addEventListener("change", e=>{
+  const t = e.target;
+  if(t.name==="pick"){ S.akte[S.screen==="akte0"?0:1].pick = t.value; refreshGate(); }
+  else if(t.id==="cmpok"){ S.compareOk = t.checked; refreshGate(); }
+  else if(t.dataset.arg){
+    const d = S.def[t.dataset.arg], i = +t.value;
+    d.args = d.args.filter(x=>x!==i); if(t.checked) d.args.push(i);
+    refreshGate();
+  }
+  else if(t.dataset.asked){ S.def[t.dataset.asked].asked = t.checked; refreshGate(); }
+});
+
+setInterval(()=>{
+  const el = $("#timer"); if(!el) return;
+  if(!S.t0 || S.screen==="result"){ if(S.screen!=="result") el.textContent=""; return; }
+  const s = Math.floor((Date.now()-S.t0)/1000), m = Math.floor(s/60), r = s%60;
+  el.textContent = `${m}:${String(r).padStart(2,"0")} / 10:00`;
+  el.className = s>600 ? "late" : "";
+}, 1000);
+
+(function boot(){
+  try{
+    const hot = window.claude?.hot, d = hot?.data;
+    if(d && d.screen) S = Object.assign(freshState(), d);
+  }catch(e){}
+  render();
+})();
+</script>
+</body>
+</html>
